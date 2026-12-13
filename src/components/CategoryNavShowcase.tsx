@@ -3,42 +3,57 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { normalizeCategory } from "@/lib/categories";
+import { getAssetUrl } from "@/utils/paths";
 
 const CATEGORY_ITEMS = [
   {
     id: "audifonos",
     name: "Audífonos",
     query: "audífonos",
+    image: "/images/categories/audifonos.jpg",
+    alt: "Audífonos inalámbricos negro mate en estudio",
+    imagePadding: "p-5 sm:p-7 pb-14 sm:pb-16",
   },
   {
     id: "relojes",
     name: "Relojes",
     query: "smartwatches",
+    image: "/images/categories/relojes.jpg",
+    alt: "Smartwatch minimalista negro mate en estudio",
+    imagePadding: "p-5 sm:p-7 pb-14 sm:pb-16",
   },
   {
     id: "cargadores",
-    name: "Cargadores portátiles",
+    name: "Cargadores",
     query: "cargadores",
+    image: "/images/categories/cargadores.jpg",
+    alt: "Cargador portátil powerbank negro mate en estudio",
+    imagePadding: "p-5 sm:p-7 pb-14 sm:pb-16",
   },
   {
     id: "perifericos",
-    name: "Periféricos de computadora",
+    name: "Periféricos",
     query: "periféricos",
+    image: "/images/categories/perifericos.jpg",
+    alt: "Teclado compacto y mouse inalámbrico negro mate en estudio",
+    imagePadding: "p-3 sm:p-4 pb-14 sm:pb-16",
   },
 ];
 
 interface CategoryNavShowcaseProps {
   activeCategory?: string;
   onSelectCategory?: (category: string) => void;
+  compact?: boolean;
 }
 
 export default function CategoryNavShowcase({
   activeCategory,
   onSelectCategory,
+  compact = false,
 }: CategoryNavShowcaseProps = {}) {
   const router = useRouter();
 
-  const handleCategoryClick = (item: typeof CATEGORY_ITEMS[0]) => {
+  const handleCategoryClick = (item: (typeof CATEGORY_ITEMS)[0]) => {
     if (onSelectCategory) {
       onSelectCategory(item.query);
     } else {
@@ -47,13 +62,25 @@ export default function CategoryNavShowcase({
   };
 
   return (
-    <div className="store-motion w-full bg-white py-3.5 sm:py-5 border-t border-neutral-200 shadow-xs shrink-0 select-none">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        {/* Fila limpia de dibujos centrados exactamente como en la captura de referencia */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-2 sm:gap-6 items-stretch justify-center">
+    <section
+      id="categorias"
+      aria-label="Explora nuestra selección"
+      className={`store-motion w-full bg-white select-none ${
+        compact ? "py-8 sm:py-10" : "py-14 sm:py-20"
+      }`}
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14">
+        {!compact && (
+          <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-[#262626] mb-7 sm:mb-9">
+            Explora nuestra selección
+          </h2>
+        )}
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {CATEGORY_ITEMS.map((item) => {
             const isSelected = Boolean(
               activeCategory &&
+                activeCategory !== "todos" &&
                 (normalizeCategory(activeCategory) === normalizeCategory(item.query) ||
                   normalizeCategory(activeCategory).includes(normalizeCategory(item.query)) ||
                   normalizeCategory(item.query).includes(normalizeCategory(activeCategory)))
@@ -66,182 +93,44 @@ export default function CategoryNavShowcase({
                 aria-pressed={isSelected}
                 data-available="true"
                 onClick={() => handleCategoryClick(item)}
-                className="store-category group min-w-0 flex flex-col items-center justify-start sm:justify-center py-2 sm:py-1.5 px-2 text-center transition-transform duration-300 relative cursor-pointer active:scale-95"
+                className={`store-category group relative w-full min-w-0 overflow-hidden text-left transition-colors duration-300 cursor-pointer active:scale-[0.99] ${
+                  compact ? "aspect-[4/5]" : "aspect-[3/4]"
+                } ${
+                  isSelected
+                    ? "bg-[#eaeaec]"
+                    : "bg-[#f3f3f4] hover:bg-[#ececee]"
+                }`}
               >
-                {/* Dibujo limpio y estilizado con animacion suave al pasar el cursor */}
+                {/* Fotografía real de estudio fundida sin bordes sobre el bloque gris claro */}
                 <div
-                  aria-hidden="true"
-                  className={`store-category-icon w-10 h-10 sm:w-16 sm:h-16 flex items-center justify-center transition-[transform,scale,color] duration-300 ${
-                    isSelected
-                      ? "text-black scale-105"
-                      : "text-neutral-900"
-                  } group-hover:text-black`}
+                  className={`absolute inset-0 flex items-center justify-center ${item.imagePadding}`}
                 >
-                  {item.id === "audifonos" && <AudifonosIcon />}
-                  {item.id === "relojes" && <RelojIcon />}
-                  {item.id === "cargadores" && <CargadorIcon />}
-                  {item.id === "perifericos" && <PerifericosClusterIcon />}
+                  <img
+                    src={getAssetUrl(item.image)}
+                    alt={item.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05] select-none pointer-events-none"
+                  />
                 </div>
 
-                {/* Texto exacto centrado debajo del dibujo con indicador activo */}
-                <span
-                  className={`mt-2 text-xs sm:text-sm leading-snug text-balance tracking-tight transition-colors duration-200 ${
-                    isSelected
-                      ? "text-black font-black underline underline-offset-4 decoration-2"
-                      : "text-neutral-800 font-semibold"
-                  } group-hover:text-black`}
-                >
+                {/* Etiqueta sobria de una sola línea en la esquina inferior izquierda */}
+                <span className="absolute left-4 bottom-4 sm:left-6 sm:bottom-5 text-sm sm:text-[15px] font-semibold tracking-[-0.01em] text-[#262626]">
                   {item.name}
                 </span>
+
+                {/* Indicador inferior discreto cuando la categoría está activa en /catalogo */}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#262626]"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </div>
-    </div>
-  );
-}
-
-{/* 1. Dibujo limpio y proporcionado de Audífonos estilo vectorial negro solido */}
-function AudifonosIcon() {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      className="w-13 h-13 sm:w-15 sm:h-15"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Diadema curva ancha ergonomica */}
-      <path
-        d="M 16 44 C 16 18, 27 8, 40 8 C 53 8, 64 18, 64 44"
-        stroke="currentColor"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      {/* Pasadores laterales */}
-      <rect x="13" y="36" width="8" height="8" rx="2" fill="currentColor" />
-      <rect x="59" y="36" width="8" height="8" rx="2" fill="currentColor" />
-      {/* Almohadilla izquierda over-ear */}
-      <rect x="10" y="40" width="14" height="26" rx="6" fill="currentColor" />
-      <rect x="17" y="44" width="4" height="18" rx="2" fill="#ffffff" />
-      {/* Almohadilla derecha over-ear */}
-      <rect x="56" y="40" width="14" height="26" rx="6" fill="currentColor" />
-      <rect x="59" y="44" width="4" height="18" rx="2" fill="#ffffff" />
-    </svg>
-  );
-}
-
-{/* 2. Dibujo limpio de Reloj / Smartwatch */}
-function RelojIcon() {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      className="w-13 h-13 sm:w-15 sm:h-15"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Correa superior */}
-      <path d="M 27 6 L 27 20 L 53 20 L 53 6 Z" fill="currentColor" />
-      <line x1="32" y1="12" x2="48" y2="12" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-      {/* Correa inferior */}
-      <path d="M 27 60 L 27 74 L 53 74 L 53 60 Z" fill="currentColor" />
-      <circle cx="40" cy="67" r="1.5" fill="#ffffff" />
-      {/* Cuerpo del reloj */}
-      <rect x="21" y="18" width="38" height="44" rx="12" fill="currentColor" />
-      {/* Boton corona lateral */}
-      <rect x="59" y="27" width="3.5" height="9" rx="1.5" fill="currentColor" />
-      {/* Pantalla interior */}
-      <rect x="25" y="22" width="30" height="36" rx="8" fill="#ffffff" />
-      {/* Hora digital 10:08 */}
-      <text
-        x="40"
-        y="37"
-        textAnchor="middle"
-        fontSize="8.5"
-        fontWeight="900"
-        fill="currentColor"
-        fontFamily="sans-serif"
-      >
-        10:08
-      </text>
-      {/* Linea de pulso / actividad fitness */}
-      <path
-        d="M 29 46 L 35 46 L 38 41 L 41 50 L 44 43 L 46 47 L 51 47"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-{/* 3. Dibujo limpio de Cargadores Portátiles (Bateria externa powerbank + cargador) */}
-function CargadorIcon() {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      className="w-13 h-13 sm:w-15 sm:h-15"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Chasis de bateria externa */}
-      <rect x="15" y="14" width="32" height="52" rx="7" fill="currentColor" />
-      {/* Conectores superiores */}
-      <rect x="20" y="10" width="8" height="4" rx="1" fill="currentColor" />
-      <rect x="34" y="10" width="8" height="4" rx="1" fill="currentColor" />
-      {/* Rayo de carga rápida */}
-      <path d="M 33 26 L 25 39 L 31 39 L 29 52 L 39 37 L 32 37 Z" fill="#ffffff" />
-      {/* 4 puntos LED de nivel de batería */}
-      <circle cx="21" cy="20" r="1.5" fill="#ffffff" />
-      <circle cx="26" cy="20" r="1.5" fill="#ffffff" />
-      <circle cx="31" cy="20" r="1.5" fill="#ffffff" />
-      <circle cx="36" cy="20" r="1.5" fill="#ffffff" />
-      {/* Cubo cargador compacto de pared al lado */}
-      <rect x="52" y="34" width="18" height="22" rx="4" fill="currentColor" />
-      <rect x="56" y="56" width="2.5" height="7" rx="1" fill="currentColor" />
-      <rect x="63.5" y="56" width="2.5" height="7" rx="1" fill="currentColor" />
-      <rect x="56" y="42" width="10" height="3.5" rx="1" fill="#ffffff" />
-    </svg>
-  );
-}
-
-{/* 4. Dibujo de Periféricos de Computadora (Cluster variado estilo la captura: teclado, mouse, hub y micrófono) */}
-function PerifericosClusterIcon() {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      className="w-13 h-13 sm:w-15 sm:h-15"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Teclado (Superior Izquierda) */}
-      <rect x="6" y="10" width="34" height="20" rx="3" fill="currentColor" />
-      <line x1="9" y1="16" x2="37" y2="16" stroke="#ffffff" strokeWidth="1.2" strokeDasharray="3 2" />
-      <line x1="9" y1="21" x2="37" y2="21" stroke="#ffffff" strokeWidth="1.2" strokeDasharray="3 2" />
-      <rect x="15" y="24" width="16" height="2" rx="0.5" fill="#ffffff" />
-
-      {/* Mouse (Superior Derecha) */}
-      <path d="M 54 8 C 48 8, 45 13, 45 20 C 45 28, 48 34, 54 34 C 60 34, 63 28, 63 20 C 63 13, 60 8, 54 8 Z" fill="currentColor" />
-      <line x1="54" y1="9" x2="54" y2="20" stroke="#ffffff" strokeWidth="1" />
-      <rect x="53" y="12" width="2" height="5" rx="1" fill="#ffffff" />
-
-      {/* Hub USB-C con cable (Inferior Izquierda) */}
-      <rect x="8" y="46" width="30" height="18" rx="3" fill="currentColor" />
-      <path d="M 8 55 C 3 55, 3 44, 8 40 L 14 40" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <rect x="12" y="50" width="6" height="3" rx="0.5" fill="#ffffff" />
-      <rect x="20" y="50" width="6" height="3" rx="0.5" fill="#ffffff" />
-      <rect x="28" y="50" width="6" height="3" rx="0.5" fill="#ffffff" />
-      <line x1="12" y1="58" x2="24" y2="58" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
-
-      {/* Micrófono en trípode (Inferior Derecha) */}
-      <rect x="50" y="42" width="12" height="18" rx="6" fill="currentColor" />
-      <line x1="53" y1="47" x2="59" y2="47" stroke="#ffffff" strokeWidth="1" />
-      <line x1="53" y1="51" x2="59" y2="51" stroke="#ffffff" strokeWidth="1" />
-      <path d="M 46 51 C 46 60, 66 60, 66 51" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <line x1="56" y1="60" x2="56" y2="68" stroke="currentColor" strokeWidth="2" />
-      <line x1="48" y1="68" x2="64" y2="68" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    </section>
   );
 }

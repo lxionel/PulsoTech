@@ -69,7 +69,9 @@ export default function AdminCaptcha({ siteKey, resetKey, onProof, theme = "dark
       clearTimeout(renderTimer);
       onProof(null);
       if (widgetId !== undefined) {
-        try { api.remove(widgetId); } catch { /* El widget ya pudo haberse retirado. */ }
+        try { api.remove(widgetId); } catch { 
+          
+        }
       }
     };
   }, [siteKey, ready, resetKey, onProof, theme, action]);

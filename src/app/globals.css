@@ -17,8 +17,9 @@ body {
   overflow-x: hidden;
 }
 
-#catalogo {
-  scroll-margin-top: 64px;
+#catalogo,
+#categorias {
+  scroll-margin-top: 72px;
 }
 
 /* The footer provides its own contact link, so the floating badge need not cover it. */
@@ -58,7 +59,7 @@ body:has(.store-footer[data-in-view="true"]) .store-whatsapp-widget {
 }
 
 .store-motion .store-menu-toggle:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 40%);
+  outline: 2px solid rgb(38 38 38 / 35%);
   outline-offset: 2px;
 }
 
@@ -192,6 +193,7 @@ body:has(.store-footer[data-in-view="true"]) .store-whatsapp-widget {
   .store-motion :is(a, button):hover svg,
   .store-motion :is(a, button):focus-visible svg,
   .store-category-icon,
+  .store-category img,
   .store-product-card img {
     transform: none !important;
     scale: none !important;
