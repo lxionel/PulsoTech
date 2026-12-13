@@ -172,7 +172,11 @@ export default function Navbar({
           : "sticky top-0 bg-[#f5f5f5]/95 backdrop-blur-md text-[#262626] border-b border-neutral-200/80"
       }`}
     >
-      <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div
+        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 flex items-center justify-between gap-4 transition-[height] duration-300 ${
+          overlaysHero && !isScrolled ? "h-[72px] sm:h-24" : "h-16 sm:h-20"
+        }`}
+      >
         {/* Top-Left: Asymmetric Minimalist 3-Line Menu Toggle + Brand Logo */}
         <div className="flex items-center gap-3.5 sm:gap-5 shrink-0 min-w-0">
           <button
@@ -301,7 +305,7 @@ export default function Navbar({
         id="store-mobile-navigation"
         aria-label="Menú de navegación"
         hidden={!isMenuOpen}
-        className="absolute top-[calc(100%+6px)] inset-x-4 sm:right-auto sm:left-10 lg:left-14 sm:w-80 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200/90 bg-white/98 backdrop-blur-xl text-[#262626] shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-3"
+        className="absolute top-[calc(100%+6px)] inset-x-4 sm:right-auto sm:left-12 lg:left-16 xl:left-24 sm:w-80 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200/90 bg-white/98 backdrop-blur-xl text-[#262626] shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-3"
       >
         <p className="px-3 pt-1 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
           Navegación
