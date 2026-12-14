@@ -3,6 +3,7 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import EcosystemSpotlight from "@/components/EcosystemSpotlight";
 import CategoryNavShowcase from "@/components/CategoryNavShowcase";
 import ProductCatalog from "@/components/ProductCatalog";
 import Footer from "@/components/Footer";
@@ -19,10 +20,13 @@ export default function Home() {
           <HeroSection />
         </section>
 
-        {/* 2. Estructura editorial de categorías combinada con el nuevo diseño */}
+        {/* 2. Vitrina oscura interactiva del ecosistema tecnológico */}
+        <EcosystemSpotlight />
+
+        {/* 3. Estructura editorial Bento de categorías */}
         <CategoryNavShowcase />
 
-        {/* 3. Catálogo general de productos */}
+        {/* 4. Catálogo general de productos */}
         <ProductCatalog />
       </main>
 

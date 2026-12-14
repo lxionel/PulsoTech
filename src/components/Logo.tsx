@@ -18,59 +18,66 @@ export default function Logo({
   inverted = false,
   onClick,
 }: LogoProps) {
-  const iconSize = size === "sm" ? 26 : size === "lg" ? 38 : 30;
-  const textSize = size === "sm" ? "text-[17px] sm:text-lg" : size === "lg" ? "text-2xl" : "text-lg sm:text-xl";
+  const textSize =
+    size === "sm"
+      ? "text-[21px] sm:text-[24px]"
+      : size === "lg"
+      ? "text-[26px] sm:text-[30px]"
+      : "text-[23px] sm:text-[26px]";
+
+  const dotSize =
+    size === "sm"
+      ? "w-[5px] h-[5px]"
+      : size === "lg"
+      ? "w-[6px] h-[6px]"
+      : "w-[5.5px] h-[5.5px]";
 
   return (
-    <Link href="/" onClick={onClick} className={`flex items-center gap-2.5 group select-none ${className}`}>
-      {/* Isotipo PulsoTech: Cubo Isométrico Geométrico Puro Sin Fondo */}
-      <div 
-        className={`relative shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${
-          inverted ? "text-white" : "text-[#262626]"
-        }`}
-        style={{ width: iconSize, height: iconSize }}
-      >
-        <svg
-          viewBox="0 0 44 44"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full"
-        >
-          {/* Perímetro hexagonal exterior del cubo */}
-          <path
-            d="M22 5L37 13.5V30.5L22 39L7 30.5V13.5L22 5Z"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinejoin="round"
-          />
-          {/* Arista vertical interior central */}
-          <path
-            d="M22 22V39"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          {/* Aristas superiores en 'Y' que definen las tres caras del cubo */}
-          <path
-            d="M7 13.5L22 22L37 13.5"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      {/* Tipografía PulsoTech Minimalista de Estudio */}
-      {showText && (
-        <div className="flex items-center">
+    <Link
+      href="/"
+      onClick={onClick}
+      aria-label="PulsoTech — Inicio"
+      className={`inline-flex items-baseline group select-none ${className}`}
+    >
+      {showText ? (
+        <>
           <span
-            className={`font-bold tracking-[-0.025em] leading-none ${textSize} transition-colors ${
-              inverted ? "text-white" : "text-[#262626]"
+            className={`font-black tracking-[-0.055em] leading-none transition-colors ${textSize} ${
+              inverted ? "text-white" : "text-[#111215]"
             }`}
           >
-            PulsoTech
+            PULSO
+            <span
+              className={`font-semibold tracking-[-0.03em] transition-colors ${
+                inverted
+                  ? "text-white/55 group-hover:text-white"
+                  : "text-[#6b6f78] group-hover:text-[#111215]"
+              }`}
+            >
+              TECH
+            </span>
           </span>
-        </div>
+          <span
+            aria-hidden="true"
+            className={`inline-block rounded-full ml-0.5 mb-[1px] transition-transform duration-200 group-hover:scale-125 ${dotSize} ${
+              inverted ? "bg-white" : "bg-[#111215]"
+            }`}
+          />
+        </>
+      ) : (
+        <span
+          className={`font-black tracking-[-0.06em] leading-none ${textSize} ${
+            inverted ? "text-white" : "text-[#111215]"
+          }`}
+        >
+          PT
+          <span
+            aria-hidden="true"
+            className={`inline-block rounded-full ml-0.5 mb-[1px] ${dotSize} ${
+              inverted ? "bg-white" : "bg-[#111215]"
+            }`}
+          />
+        </span>
       )}
     </Link>
   );

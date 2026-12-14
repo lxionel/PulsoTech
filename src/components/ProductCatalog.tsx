@@ -62,9 +62,17 @@ export default function ProductCatalog({
   const priceCeiling = catalogPriceCeiling(products);
   const maxPrice = customMaxPrice === null ? priceCeiling : Math.min(customMaxPrice, priceCeiling);
 
+  const hasAnyInStock = useMemo(
+    () => products.some((product) => (product.stockCount ?? 0) > 0 && product.inStock !== false),
+    [products]
+  );
+
+  // Si temporalmente no hay unidades en stock, mostramos igual los modelos con su estado real en vez de dejar 0 productos.
+  const effectiveShowOutOfStock = showOutOfStock || !hasAnyInStock;
+
   const availableProducts = useMemo(() => products.filter((product) =>
-    showOutOfStock || ((product.stockCount ?? 0) > 0 && product.inStock !== false)
-  ), [products, showOutOfStock]);
+    effectiveShowOutOfStock || ((product.stockCount ?? 0) > 0 && product.inStock !== false)
+  ), [products, effectiveShowOutOfStock]);
 
   // Las marcas se limitan a la categoría actual; las categorías permiten cambiarla.
   const baseProducts = useMemo(() => {
@@ -225,20 +233,21 @@ export default function ProductCatalog({
     : "Catálogo de Productos";
 
   return (
-    <section id="catalogo" className="pt-8 pb-14 sm:pt-10 sm:pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="catalogo" className="w-full bg-[#f5f6f8] border-t border-black/6 py-14 sm:py-18">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
       {/* Catalog Title Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-neutral-200">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-black/8">
         <div className="space-y-1.5 sm:space-y-2 text-center sm:text-left">
           <div className="flex justify-center sm:justify-start items-center gap-2 text-[11px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider">
             <span>Inicio</span>
             <span className="text-neutral-300">/</span>
             <span className="text-neutral-900 font-bold">{breadcrumbLabel}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-neutral-950">
+          <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.03em] text-[#14161a]">
             {categoryTitle}
           </h2>
-          <p className="text-sm sm:text-base text-neutral-600 max-w-2xl leading-relaxed">
-            Consulta disponibilidad y coordina tu pedido por WhatsApp. Atención local en Chimbote.
+          <p className="text-sm text-[#60646c] max-w-2xl leading-relaxed">
+            Explora nuestros modelos disponibles y coordina tu pedido directo por WhatsApp.
           </p>
         </div>
 
@@ -853,6 +862,7 @@ export default function ProductCatalog({
           </div>
         </dialog>
       )}
+      </div>
     </section>
   );
 }
