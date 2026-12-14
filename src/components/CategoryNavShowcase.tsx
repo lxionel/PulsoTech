@@ -12,28 +12,28 @@ const COMPACT_CATEGORIES = [
     id: "audifonos",
     name: "Audífonos",
     query: "audífonos",
-    image: "/images/categories/audifonos.jpg",
+    image: "/images/categories/audifonos-cutout.webp",
     alt: "Audífonos inalámbricos negro mate en estudio",
   },
   {
     id: "relojes",
     name: "Smartwatches",
     query: "smartwatches",
-    image: "/images/categories/relojes.jpg",
+    image: "/images/categories/relojes-cutout.webp",
     alt: "Smartwatch minimalista negro mate en estudio",
   },
   {
     id: "cargadores",
     name: "Cargadores",
     query: "cargadores",
-    image: "/images/categories/cargadores.jpg",
+    image: "/images/categories/cargadores-cutout.webp",
     alt: "Cargador portátil powerbank negro mate en estudio",
   },
   {
     id: "perifericos",
     name: "Periféricos",
     query: "periféricos",
-    image: "/images/categories/perifericos.jpg",
+    image: "/images/categories/perifericos-cutout.webp",
     alt: "Teclado compacto y mouse inalámbrico negro mate en estudio",
   },
 ] as const;
@@ -92,13 +92,13 @@ export default function CategoryNavShowcase({
                       : "bg-[#f3f4f6] hover:bg-[#eaecf0] border-black/7"
                   } aspect-[4/5]`}
                 >
-                  <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-6 pb-14">
+                  <div className="absolute inset-0 flex items-center justify-center p-6 sm:p-8 pb-14">
                     <img
                       src={getAssetUrl(item.image)}
                       alt={item.alt}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06] select-none pointer-events-none"
+                      className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.06] [filter:drop-shadow(0_12px_16px_rgba(15,23,42,0.16))] select-none pointer-events-none"
                     />
                   </div>
                   <span className="absolute left-4 bottom-4 sm:left-5 sm:bottom-4 text-sm font-bold tracking-[-0.015em] text-[#14161a]">
@@ -127,14 +127,9 @@ export default function CategoryNavShowcase({
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 sm:mb-10">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#7c8087] mb-1.5">
-              Categorías pensadas para ti
-            </p>
-            <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.03em] text-[#14161a]">
-              Explora por categoría
-            </h2>
-          </div>
+          <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.03em] text-[#14161a]">
+            Explora por categoría
+          </h2>
           <Link
             href="#catalogo"
             className="text-xs font-bold text-[#14161a] hover:opacity-65 transition-opacity"
@@ -143,23 +138,20 @@ export default function CategoryNavShowcase({
           </Link>
         </div>
 
-        {/* Asymmetric 12-Column Editorial Bento Grid */}
+        {/* Pure Clean Asymmetric Bento Grid (No descriptions, balanced studio framing) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left Featured Card: Audífonos & Audio (Rich sculpted slate-silver gradient) */}
+          {/* Left Featured Card: Audífonos */}
           <button
             type="button"
             data-available="true"
             onClick={() => handleSelect("audífonos")}
-            className="store-category store-bento-card group relative lg:col-span-5 rounded-3xl border border-black/8 p-6 sm:p-7 flex flex-col justify-between text-left overflow-hidden min-h-[390px] sm:min-h-[430px] cursor-pointer"
+            className="store-category store-bento-card group relative lg:col-span-5 rounded-3xl border border-black/8 p-6 sm:p-7 flex flex-col justify-between text-left overflow-hidden min-h-[380px] sm:min-h-[450px] cursor-pointer"
             style={{
               backgroundImage:
                 "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0) 58%), linear-gradient(135deg, #eceef3 0%, #e2e5ec 52%, #d5dae3 100%)",
             }}
           >
-            <div className="flex items-center justify-between gap-2 relative z-10 w-full">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#52565e]">
-                Audio Personal
-              </span>
+            <div className="flex justify-end relative z-10 w-full">
               <span
                 aria-hidden="true"
                 className="w-9 h-9 rounded-full bg-white/85 border border-black/10 group-hover:bg-[#15161a] group-hover:text-white flex items-center justify-center text-[#14161a] transition-colors"
@@ -168,39 +160,31 @@ export default function CategoryNavShowcase({
               </span>
             </div>
 
-            <div className="my-6 flex items-center justify-center w-full">
+            <div className="my-4 flex items-center justify-center w-full flex-1">
               <img
                 src={getAssetUrl("/images/categories/audifonos-cutout.webp")}
-                alt="Audífonos inalámbricos negro mate en estudio"
+                alt="Audífonos inalámbricos negro mate"
                 loading="lazy"
                 decoding="async"
-                className="w-56 h-56 sm:w-68 sm:h-68 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.07] [filter:drop-shadow(0_16px_22px_rgba(15,23,42,0.18))] select-none pointer-events-none"
+                className="w-60 h-52 sm:w-72 sm:h-64 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.07] [filter:drop-shadow(0_20px_24px_rgba(15,23,42,0.22))] select-none pointer-events-none"
               />
             </div>
 
-            <div className="relative z-10">
-              <h3 className="text-2xl sm:text-[26px] font-extrabold tracking-[-0.03em] text-[#14161a]">
-                Audífonos & Audio
-              </h3>
-              <p className="text-xs sm:text-[13px] text-[#52565e] mt-1.5 leading-relaxed">
-                In-ear, Over-ear y cancelación activa seleccionados para sonido limpio.
-              </p>
-            </div>
+            <h3 className="relative z-10 text-2xl sm:text-[26px] font-extrabold tracking-[-0.03em] text-[#14161a]">
+              Audífonos
+            </h3>
           </button>
 
-          {/* Right 7 Columns: Smartwatches (Dark), Cargadores (Warm Stone), Periféricos (Wide Graphite) */}
+          {/* Right 7 Columns */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* Smartwatches — Matte Obsidian Card with Transparent Cutout */}
+            {/* Smartwatches */}
             <button
               type="button"
               data-available="true"
               onClick={() => handleSelect("smartwatches")}
-              className="store-category store-bento-card group relative rounded-3xl bg-gradient-to-br from-[#1f2128] via-[#15171c] to-[#0d0e12] text-white p-6 flex flex-col justify-between text-left overflow-hidden min-h-[245px] cursor-pointer"
+              className="store-category store-bento-card group relative rounded-3xl bg-gradient-to-br from-[#1f2128] via-[#15171c] to-[#0d0e12] text-white p-6 flex flex-col justify-between text-left overflow-hidden min-h-[240px] cursor-pointer"
             >
-              <div className="flex items-center justify-between relative z-10 w-full">
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/50">
-                  Wearables
-                </span>
+              <div className="flex justify-end relative z-10 w-full">
                 <span
                   aria-hidden="true"
                   className="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white group-hover:text-[#15161a] flex items-center justify-center text-white transition-colors"
@@ -209,33 +193,29 @@ export default function CategoryNavShowcase({
                 </span>
               </div>
 
-              <img
-                src={getAssetUrl("/images/categories/relojes-cutout.webp")}
-                alt="Smartwatch minimalista negro mate"
-                loading="lazy"
-                decoding="async"
-                className="absolute right-3 bottom-2 w-36 h-36 sm:w-40 sm:h-40 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3 [filter:drop-shadow(0_18px_26px_rgba(0,0,0,0.65))] select-none pointer-events-none"
-              />
-
-              <div className="relative z-10 max-w-[58%]">
-                <h3 className="text-xl font-extrabold tracking-tight">Smartwatches</h3>
-                <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                  Salud, deporte y llamadas desde tu muñeca.
-                </p>
+              <div className="flex items-center justify-center my-2 flex-1">
+                <img
+                  src={getAssetUrl("/images/categories/relojes-cutout.webp")}
+                  alt="Smartwatch minimalista negro mate"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-32 h-32 sm:w-36 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3 [filter:drop-shadow(0_18px_24px_rgba(0,0,0,0.65))] select-none pointer-events-none"
+                />
               </div>
+
+              <h3 className="relative z-10 text-xl font-extrabold tracking-tight">
+                Smartwatches
+              </h3>
             </button>
 
-            {/* Cargadores — Warm Stone Gradient */}
+            {/* Cargadores */}
             <button
               type="button"
               data-available="true"
               onClick={() => handleSelect("cargadores")}
-              className="store-category store-bento-card group relative rounded-3xl bg-gradient-to-br from-[#f4f3f0] to-[#eae8e2] border border-black/7 p-6 flex flex-col justify-between text-left overflow-hidden min-h-[245px] cursor-pointer"
+              className="store-category store-bento-card group relative rounded-3xl bg-gradient-to-br from-[#f4f3f0] to-[#e9e6df] border border-black/7 p-6 flex flex-col justify-between text-left overflow-hidden min-h-[240px] cursor-pointer"
             >
-              <div className="flex items-center justify-between relative z-10 w-full">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#6e7278]">
-                  Energía
-                </span>
+              <div className="flex justify-end relative z-10 w-full">
                 <span
                   aria-hidden="true"
                   className="w-8 h-8 rounded-full bg-white border border-black/10 group-hover:bg-[#15161a] group-hover:text-white flex items-center justify-center text-[#14161a] transition-colors"
@@ -244,41 +224,38 @@ export default function CategoryNavShowcase({
                 </span>
               </div>
 
-              <img
-                src={getAssetUrl("/images/categories/cargadores-cutout.webp")}
-                alt="Cargador portátil powerbank negro mate"
-                loading="lazy"
-                decoding="async"
-                className="absolute right-2 bottom-1 w-32 h-32 sm:w-36 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-110 [filter:drop-shadow(0_14px_18px_rgba(15,23,42,0.16))] select-none pointer-events-none"
-              />
-
-              <div className="relative z-10 max-w-[60%]">
-                <h3 className="text-xl font-extrabold tracking-tight text-[#14161a]">
-                  Cargadores
-                </h3>
-                <p className="text-xs text-[#60646c] mt-1 leading-relaxed">
-                  Powerbanks y adaptadores USB-C certificados.
-                </p>
+              <div className="flex items-center justify-center my-2 flex-1">
+                <img
+                  src={getAssetUrl("/images/categories/cargadores-cutout.webp")}
+                  alt="Cargador portátil powerbank negro mate"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-36 h-28 sm:w-44 sm:h-32 object-contain transition-transform duration-500 ease-out group-hover:scale-108 [filter:drop-shadow(0_16px_20px_rgba(15,23,42,0.18))] select-none pointer-events-none"
+                />
               </div>
+
+              <h3 className="relative z-10 text-xl font-extrabold tracking-tight text-[#14161a]">
+                Cargadores
+              </h3>
             </button>
 
-            {/* Periféricos & Desk — Wide Cool Light Graphite Card */}
+            {/* Periféricos — Wide Bottom Card */}
             <button
               type="button"
               data-available="true"
               onClick={() => handleSelect("periféricos")}
-              className="store-category store-bento-card sm:col-span-2 group relative rounded-3xl bg-gradient-to-r from-[#f6f6f7] via-[#f0f1f3] to-[#e6e8ec] border border-black/7 p-6 flex items-center justify-between gap-4 text-left overflow-hidden min-h-[195px] cursor-pointer"
+              className="store-category store-bento-card sm:col-span-2 group relative rounded-3xl bg-gradient-to-r from-[#f6f6f7] via-[#eff0f3] to-[#e4e6eb] border border-black/7 p-6 sm:px-8 flex items-center justify-between gap-6 text-left overflow-hidden min-h-[190px] cursor-pointer"
             >
-              <div className="relative z-10 max-w-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#6e7278]">
-                  Setup & Escritorio
+              <div className="relative z-10 flex flex-col justify-between h-full gap-4">
+                <span
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-full bg-white border border-black/10 group-hover:bg-[#15161a] group-hover:text-white flex items-center justify-center text-[#14161a] transition-colors"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
-                <h3 className="text-2xl font-extrabold tracking-tight text-[#14161a] mt-2">
-                  Periféricos & Desk
+                <h3 className="text-2xl font-extrabold tracking-tight text-[#14161a]">
+                  Periféricos
                 </h3>
-                <p className="text-xs text-[#5a606c] mt-1 leading-relaxed">
-                  Teclados compactos, mouse ergonómicos y accesorios para tu escritorio.
-                </p>
               </div>
 
               <img
@@ -286,7 +263,7 @@ export default function CategoryNavShowcase({
                 alt="Teclado compacto y mouse inalámbrico negro mate"
                 loading="lazy"
                 decoding="async"
-                className="w-40 sm:w-60 h-32 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-x-1 [filter:drop-shadow(0_14px_20px_rgba(15,23,42,0.16))] select-none pointer-events-none shrink-0"
+                className="w-44 sm:w-64 h-28 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-x-1 [filter:drop-shadow(0_16px_20px_rgba(15,23,42,0.18))] select-none pointer-events-none shrink-0"
               />
             </button>
           </div>

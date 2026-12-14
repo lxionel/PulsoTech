@@ -10,48 +10,36 @@ const ECOSYSTEM_WORLDS = [
     id: "wearables",
     label: "Wearables",
     bgWord: "WATCH",
-    image: "/images/categories/relojes-cutout.webp",
+    image: "/images/categories/relojes-studio.webp",
     alt: "Smartwatch minimalista PulsoTech",
-    kicker: "01 · Wearables",
-    title: "Control diario desde tu muñeca",
-    description:
-      "Notificaciones, salud y autonomía real en formatos ligeros para trabajo y deporte.",
+    ctaLabel: "Ver Smartwatches",
     href: "/catalogo/?categoria=smartwatches#seccion-categoria",
   },
   {
     id: "audio",
     label: "Audio",
     bgWord: "AUDIO",
-    image: "/images/categories/audifonos-cutout.webp",
+    image: "/images/categories/audifonos-studio.webp",
     alt: "Audífonos inalámbricos PulsoTech",
-    kicker: "02 · Audio Personal",
-    title: "Sonido limpio en cualquier entorno",
-    description:
-      "Modelos inalámbricos con batería extendida, Bluetooth actual y baja latencia.",
+    ctaLabel: "Ver Audífonos",
     href: "/catalogo/?categoria=aud%C3%ADfonos#seccion-categoria",
   },
   {
     id: "energia",
     label: "Energía",
     bgWord: "POWER",
-    image: "/images/categories/cargadores-cutout.webp",
+    image: "/images/categories/cargadores-studio.webp",
     alt: "Cargador portátil powerbank PulsoTech",
-    kicker: "03 · Energía Portátil",
-    title: "Carga rápida donde la necesites",
-    description:
-      "Powerbanks compactos y cargadores USB-C diseñados para proteger tus dispositivos.",
+    ctaLabel: "Ver Cargadores",
     href: "/catalogo/?categoria=cargadores#seccion-categoria",
   },
   {
     id: "setup",
     label: "Setup",
     bgWord: "SETUP",
-    image: "/images/categories/perifericos-cutout.webp",
+    image: "/images/categories/perifericos-studio.webp",
     alt: "Teclado compacto y mouse inalámbrico PulsoTech",
-    kicker: "04 · Periféricos & Desk",
-    title: "Precisión para estudiar y trabajar",
-    description:
-      "Teclados minimalistas, mouse ergonómicos y accesorios que ordenan tu escritorio.",
+    ctaLabel: "Ver Periféricos",
     href: "/catalogo/?categoria=perif%C3%A9ricos#seccion-categoria",
   },
 ] as const;
@@ -64,10 +52,10 @@ export default function EcosystemSpotlight() {
     <section
       id="ecosistema"
       aria-label="Ecosistema PulsoTech"
-      className="store-motion store-dark-spotlight relative overflow-hidden text-white py-16 sm:py-24 border-t border-white/10 select-none"
+      className="store-motion store-dark-spotlight relative overflow-hidden text-white py-16 sm:py-22 border-t border-white/10 select-none"
     >
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/40 mb-2.5">
               Ecosistema PulsoTech
@@ -78,7 +66,6 @@ export default function EcosystemSpotlight() {
             </h2>
           </div>
 
-          {/* Clean architectural underline tabs (zero scrollbar, zero focus box) */}
           <div
             role="tablist"
             aria-label="Categorías del ecosistema"
@@ -112,54 +99,42 @@ export default function EcosystemSpotlight() {
           </div>
         </div>
 
-        {/* Seamless full-bleed dark stage (no inner boxes or borders) */}
-        <div className="relative py-6 sm:py-10 flex flex-col items-center justify-center">
+        {/* Ultra-clean Dark Studio Stage (No wordy paragraph stack) */}
+        <div className="relative py-6 sm:py-8 flex flex-col items-center justify-center">
           <div
             aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center -translate-y-12 pointer-events-none select-none overflow-hidden"
+            className="absolute inset-0 flex items-center justify-center -translate-y-6 pointer-events-none select-none overflow-hidden"
           >
             <span
               key={current.bgWord}
-              className="text-[22vw] sm:text-[185px] lg:text-[250px] font-black tracking-[-0.06em] text-white/[0.055] leading-none whitespace-nowrap transition-opacity duration-300"
+              className="text-[22vw] sm:text-[190px] lg:text-[260px] font-black tracking-[-0.06em] text-white/[0.055] leading-none whitespace-nowrap transition-opacity duration-300"
             >
               {current.bgWord}
             </span>
           </div>
 
-          <div className="relative z-10 w-[230px] sm:w-[320px] lg:w-[360px] h-[230px] sm:h-[310px] flex items-center justify-center">
+          <div className="relative z-10 w-[260px] sm:w-[360px] lg:w-[420px] h-[260px] sm:h-[340px] lg:h-[370px] flex items-center justify-center">
             <img
               key={current.id}
               src={getAssetUrl(current.image)}
               alt={current.alt}
               loading="lazy"
               decoding="async"
-              className="store-dark-float max-w-full max-h-full object-contain select-none pointer-events-none [filter:drop-shadow(0_28px_44px_rgba(0,0,0,0.85))_drop-shadow(0_0_26px_rgba(255,255,255,0.08))]"
+              className="store-dark-float max-w-full max-h-full object-contain select-none pointer-events-none"
             />
           </div>
 
-          {/* Borderless editorial caption + minimal CTA */}
-          <div className="relative z-20 mt-8 sm:mt-10 text-center max-w-xl mx-auto">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/40 mb-2">
-              {current.kicker}
-            </p>
-            <h3 className="text-xl sm:text-2xl font-extrabold tracking-[-0.025em] text-white">
-              {current.title}
-            </h3>
-            <p className="text-xs sm:text-sm text-white/55 mt-2 leading-relaxed">
-              {current.description}
-            </p>
-            <div className="mt-6">
-              <Link
-                href={current.href}
-                className="store-btn-sheen group inline-flex items-center justify-center gap-2 px-7 h-11 rounded-full bg-white hover:bg-neutral-200 text-[#0d0e11] text-xs font-bold uppercase tracking-[0.14em] transition-colors"
-              >
-                <span>Explorar</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                />
-              </Link>
-            </div>
+          <div className="relative z-20 mt-4">
+            <Link
+              href={current.href}
+              className="group inline-flex items-center gap-2 text-xs sm:text-[13px] font-bold uppercase tracking-[0.16em] text-white/85 hover:text-white transition-colors py-2 px-4"
+            >
+              <span>{current.ctaLabel}</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </Link>
           </div>
         </div>
       </div>

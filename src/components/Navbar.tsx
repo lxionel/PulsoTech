@@ -166,18 +166,18 @@ export default function Navbar({
         overlaysHero
           ? `fixed top-0 left-0 right-0 ${
               isScrolled || isMenuOpen
-                ? "bg-[#f5f5f5]/92 backdrop-blur-md border-b border-neutral-200/80 text-[#262626] shadow-2xs"
-                : "bg-transparent text-[#262626] border-b border-transparent shadow-none"
+                ? "bg-[#0d0e11]/95 backdrop-blur-md border-b border-white/10 text-white shadow-sm"
+                : "bg-[#0d0e11] text-white border-b border-white/10 shadow-none"
             }`
-          : "sticky top-0 bg-[#f5f5f5]/95 backdrop-blur-md text-[#262626] border-b border-neutral-200/80"
+          : "sticky top-0 bg-[#0d0e11]/95 backdrop-blur-md text-white border-b border-white/10"
       }`}
     >
       <div
         className={`w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 flex items-center justify-between gap-4 transition-[height] duration-300 ${
-          overlaysHero && !isScrolled ? "h-[72px] sm:h-24" : "h-16 sm:h-20"
+          overlaysHero && !isScrolled ? "h-[72px] sm:h-20" : "h-16 sm:h-[72px]"
         }`}
       >
-        {/* Top-Left: Asymmetric Minimalist 3-Line Menu Toggle + Brand Logo */}
+        {/* Top-Left: Asymmetric Minimalist 3-Line Menu Toggle + Brand Wordmark */}
         <div className="flex items-center gap-3.5 sm:gap-5 shrink-0 min-w-0">
           <button
             ref={menuButtonRef}
@@ -186,7 +186,7 @@ export default function Navbar({
             aria-expanded={isMenuOpen}
             aria-controls="store-mobile-navigation"
             onClick={() => setIsMenuOpen((previous) => !previous)}
-            className="store-menu-toggle -ml-2 h-11 w-11 inline-flex items-center justify-center rounded-lg text-[#262626] hover:bg-black/5 active:scale-95 transition-all cursor-pointer"
+            className="store-menu-toggle -ml-2 h-11 w-11 inline-flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
           >
             {isMenuOpen ? (
               <X aria-hidden="true" className="w-5 h-5" strokeWidth={1.75} />
@@ -209,6 +209,7 @@ export default function Navbar({
 
           <Logo
             size="sm"
+            inverted
             onClick={() => setIsMenuOpen(false)}
           />
         </div>
@@ -223,7 +224,7 @@ export default function Navbar({
               rel="noopener noreferrer"
               aria-label="Facebook de PulsoTech"
               title="Facebook"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#262626]/80 hover:text-[#262626] hover:bg-black/5 transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
             >
               <SocialIcon network="facebook" className="w-[14px] h-[14px]" />
             </a>
@@ -233,7 +234,7 @@ export default function Navbar({
               rel="noopener noreferrer"
               aria-label="TikTok de PulsoTech"
               title="TikTok"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#262626]/80 hover:text-[#262626] hover:bg-black/5 transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
             >
               <SocialIcon network="tiktok" className="w-[14px] h-[14px]" />
             </a>
@@ -243,13 +244,13 @@ export default function Navbar({
               rel="noopener noreferrer"
               aria-label="Instagram de PulsoTech"
               title="Instagram"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#262626]/80 hover:text-[#262626] hover:bg-black/5 transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
             >
               <SocialIcon network="instagram" className="w-[15px] h-[15px]" />
             </a>
           </div>
 
-          <span aria-hidden="true" className="hidden sm:block h-4 w-px bg-neutral-300 mx-1" />
+          <span aria-hidden="true" className="hidden sm:block h-4 w-px bg-white/15 mx-1" />
 
           {/* Fine Outline Favorites Icon */}
           <Link
@@ -258,18 +259,18 @@ export default function Navbar({
             aria-current={pathname.startsWith("/favoritos") ? "page" : undefined}
             aria-label="Ver favoritos guardados"
             title="Mis Favoritos"
-            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-[#262626]/85 hover:text-[#262626] hover:bg-black/5 transition-colors cursor-pointer"
+            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Heart
               strokeWidth={1.75}
               className={`w-[18px] h-[18px] transition-transform duration-200 ${
-                favoritesCount > 0 ? "text-[#262626] fill-[#262626]" : ""
+                favoritesCount > 0 ? "text-white fill-white" : ""
               }`}
             />
             {favoritesCount > 0 && (
               <span
                 key={favoritesCount}
-                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-[#262626] text-white min-w-3.5 h-3.5 tabular-nums"
+                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-white text-[#0d0e11] min-w-3.5 h-3.5 tabular-nums"
               >
                 {favoritesCount}
               </span>
@@ -285,13 +286,13 @@ export default function Navbar({
             }}
             aria-label="Abrir bolsa de compra"
             title="Mi Bolsa"
-            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-[#262626]/85 hover:text-[#262626] hover:bg-black/5 transition-colors cursor-pointer"
+            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <ShoppingBag strokeWidth={1.75} className="w-[18px] h-[18px]" />
             {itemsCount > 0 && (
               <span
                 key={itemsCount}
-                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-[#262626] text-white min-w-3.5 h-3.5 tabular-nums"
+                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-white text-[#0d0e11] min-w-3.5 h-3.5 tabular-nums"
               >
                 {itemsCount}
               </span>
@@ -300,14 +301,14 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Minimalist Architectural Navigation Drawer / Popover */}
+      {/* Minimalist Architectural Dark Navigation Drawer */}
       <nav
         id="store-mobile-navigation"
         aria-label="Menú de navegación"
         hidden={!isMenuOpen}
-        className="absolute top-[calc(100%+6px)] inset-x-4 sm:right-auto sm:left-12 lg:left-16 xl:left-24 sm:w-80 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200/90 bg-white/98 backdrop-blur-xl text-[#262626] shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-3"
+        className="absolute top-[calc(100%+6px)] inset-x-4 sm:right-auto sm:left-12 lg:left-16 xl:left-24 sm:w-80 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-xl border border-white/12 bg-[#14161b]/98 backdrop-blur-xl text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-3"
       >
-        <p className="px-3 pt-1 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+        <p className="px-3 pt-1 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
           Navegación
         </p>
         <div className="space-y-0.5">
@@ -319,18 +320,18 @@ export default function Navbar({
               aria-current={active ? "location" : undefined}
               className={`flex items-center gap-3 min-h-11 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                 active
-                  ? "bg-[#f5f5f5] text-[#262626] font-semibold"
-                  : "text-neutral-600 hover:bg-[#f5f5f5]/70 hover:text-[#262626]"
+                  ? "bg-white/12 text-white font-semibold"
+                  : "text-white/75 hover:bg-white/8 hover:text-white"
               }`}
             >
-              <Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0 text-neutral-500" />
+              <Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0 text-white/55" />
               <span className="flex-1">{label}</span>
-              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-neutral-400" />
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-white/35" />
             </Link>
           ))}
         </div>
 
-        <div className="mt-3 border-t border-neutral-100 pt-3 grid grid-cols-3 gap-2 text-[11px] font-medium text-neutral-500 sm:hidden">
+        <div className="mt-3 border-t border-white/10 pt-3 grid grid-cols-3 gap-2 text-[11px] font-medium text-white/70 sm:hidden">
           {(["facebook", "tiktok", "instagram"] as const).map((network) => (
             <a
               key={network}
@@ -338,7 +339,7 @@ export default function Navbar({
               target="_blank"
               rel="noopener noreferrer"
               onClick={closeMenu}
-              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-neutral-200/80 hover:bg-neutral-50 hover:text-[#262626]"
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-white/15 hover:bg-white/10 hover:text-white"
             >
               <SocialIcon network={network} className="h-3.5 w-3.5 shrink-0" />
               {network === "instagram" ? "Instagram" : network === "tiktok" ? "TikTok" : "Facebook"}

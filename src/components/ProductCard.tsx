@@ -10,12 +10,34 @@ import { Product } from "@/types";
 import { STORE_SETTINGS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { getAssetUrl } from "@/utils/paths";
-import { ShoppingBag, Heart, Check, MessageSquare } from "lucide-react";
+import { ShoppingBag, Heart, Check } from "lucide-react";
 import { colorIndexByName, productGallery } from "@/lib/product-media";
 import CompareProductButton from "./CompareProductButton";
 
 function extractCardSpecChips(product: Product): string[] {
   const chips: string[] = [];
+  let maxBatteryHours = 0;
+
+  const trackBattery = (text: string) => {
+    const m = text.match(/(\d+(?:\.\d+)?)\s*h/i);
+    if (m) {
+      const val = parseFloat(m[1]);
+      if (Number.isFinite(val) && val > maxBatteryHours) maxBatteryHours = val;
+    }
+  };
+
+  const hours = parsePlaybackHours(product.specs?.playbackHours);
+  if (hours !== undefined && hours > maxBatteryHours) maxBatteryHours = hours;
+  if (product.specs?.battery) trackBattery(product.specs.battery);
+  if (Array.isArray(product.customSpecs)) {
+    for (const spec of product.customSpecs) {
+      const label = (spec.label || "").toLowerCase();
+      if (label.includes("estuche") || label.includes("autonomía") || label.includes("batería")) {
+        trackBattery(spec.value || "");
+      }
+    }
+  }
+
   const pushUnique = (value: string) => {
     const clean = value.trim();
     if (!clean || chips.length >= 3) return;
@@ -24,12 +46,8 @@ function extractCardSpecChips(product: Product): string[] {
     }
   };
 
-  const hours = parsePlaybackHours(product.specs?.playbackHours);
-  if (hours !== undefined) {
-    pushUnique(`${hours}h batería`);
-  } else if (product.specs?.battery) {
-    const m = product.specs.battery.match(/(\d+\s*h(?:oras?)?)/i);
-    if (m) pushUnique(`${m[1].replace(/horas?/i, "h").replace(/\s+/g, "")} batería`);
+  if (maxBatteryHours > 0) {
+    pushUnique(`${maxBatteryHours}h batería`);
   }
 
   if (product.specs?.ancEnabled === "yes") {
@@ -54,9 +72,6 @@ function extractCardSpecChips(product: Product): string[] {
       if (!val || /^no$/i.test(val) || val.length > 22) continue;
       if (label.includes("bluetooth") || label.includes("versión")) {
         pushUnique(/^[\d.]+$/.test(val) ? `BT ${val}` : val);
-      } else if (label.includes("estuche") || label.includes("autonomía")) {
-        const hm = val.match(/(\d+(?:\.\d+)?)\s*h/i);
-        if (hm) pushUnique(`${hm[1]}h batería`);
       } else if (label.includes("driver")) {
         const dm = val.match(/\d+\s*mm/i);
         if (dm) pushUnique(`Driver ${dm[0].replace(/\s+/g, "")}`);
@@ -68,7 +83,7 @@ function extractCardSpecChips(product: Product): string[] {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { addItem, toggleFavorite, isFavorite, whatsappNumber } = useCart();
+  const { addItem, toggleFavorite, isFavorite } = useCart();
   const [selectedColorName, setSelectedColorName] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const isFav = isFavorite(product.id);
@@ -103,11 +118,6 @@ export default function ProductCard({ product }: { product: Product }) {
   const savingsAmount = hasDiscount
     ? (product.originalPrice as number) - product.price
     : 0;
-
-  const cleanWa = (whatsappNumber || STORE_SETTINGS.whatsappNumber || "").replace(/\D/g, "");
-  const restockHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    `Hola PulsoTech, veo que ${product.name} está sin stock. ¿Cuándo volverá a estar disponible?`
-  )}`;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -316,15 +326,13 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         {isOutOfStock ? (
-          <a
-            href={restockHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full min-h-11 py-2.5 px-4 rounded-xl border border-[#18191d] bg-white hover:bg-[#18191d] hover:text-white text-[#18191d] font-bold text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-colors"
+          <button
+            type="button"
+            disabled
+            className="w-full min-h-11 py-2.5 px-4 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-400 font-bold text-xs uppercase tracking-[0.12em] flex items-center justify-center cursor-not-allowed"
           >
-            <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-            <span>Consultar disponibilidad</span>
-          </a>
+            <span>Agotado</span>
+          </button>
         ) : colors.length > 0 && selectedColorIndex === null ? (
           <Link
             href={productHref(product)}

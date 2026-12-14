@@ -245,11 +245,11 @@ export default function ProductDetailClient({ product: initialProduct }: { produ
     <div data-purchase-actions-visible={purchaseActionsVisible} className="store-product-page store-motion min-h-screen flex flex-col bg-white text-[#14161a]">
       <Navbar currentCategory={product.category} />
 
-      {/* Sony-style Persistent Sticky Desktop Purchase Bar */}
-      {showDesktopStickyBar && (
+      {/* Sony-style Persistent Sticky Desktop Purchase Bar (only when in stock) */}
+      {showDesktopStickyBar && !isOutOfStock && (
         <aside
           aria-label="Barra rápida de compra"
-          className="hidden sm:block sticky top-16 sm:top-20 z-30 bg-[#111216]/95 backdrop-blur-md text-white border-b border-white/10"
+          className="hidden sm:block sticky top-16 sm:top-[72px] z-30 bg-[#111216]/95 backdrop-blur-md text-white border-b border-white/10"
         >
           <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 py-3 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -270,24 +270,13 @@ export default function ProductDetailClient({ product: initialProduct }: { produ
                 {STORE_SETTINGS.currencySymbol}
                 {product.price.toFixed(2)}
               </span>
-              {isOutOfStock ? (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-9 px-4 rounded-lg bg-white hover:bg-neutral-200 text-[#111216] text-xs font-extrabold uppercase tracking-wider inline-flex items-center transition-colors"
-                >
-                  Consultar
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className="h-9 px-4 rounded-lg bg-white hover:bg-neutral-200 text-[#111216] text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors"
-                >
-                  Añadir
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="h-9 px-4 rounded-lg bg-white hover:bg-neutral-200 text-[#111216] text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors"
+              >
+                Añadir
+              </button>
             </div>
           </div>
         </aside>
@@ -508,18 +497,9 @@ export default function ProductDetailClient({ product: initialProduct }: { produ
               {purchaseQuantity > 1 && <p aria-live="polite" aria-atomic="true" className="text-sm text-neutral-600 tabular-nums">{purchaseQuantity} unidades · <span className="font-semibold text-neutral-950">Total {STORE_SETTINGS.currencySymbol}{purchaseTotal.toFixed(2)}</span></p>}
               <div className="space-y-2.5">
                 {isOutOfStock ? (
-                  <>
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="store-btn-sheen w-full min-h-12 px-4 rounded-xl bg-[#18191d] hover:bg-black text-white text-xs font-bold uppercase tracking-[0.12em] flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <MessageSquare className="w-4 h-4 shrink-0" />
-                      <span>Consultar disponibilidad por WhatsApp</span>
-                    </a>
-                    <p className="text-xs text-center text-[#6e7278]">Sin stock por ahora · Te avisamos al llegar reposición.</p>
-                  </>
+                  <div className="w-full min-h-12 px-4 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 text-xs font-bold uppercase tracking-[0.12em] flex items-center justify-center">
+                    Agotado
+                  </div>
                 ) : (
                   <>
                     <div className="flex gap-2.5">
