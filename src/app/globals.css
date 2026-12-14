@@ -181,6 +181,12 @@ body:has(.store-footer[data-in-view="true"]) .store-whatsapp-widget {
   border-radius: 9999px;
 }
 
+.store-rail-char {
+  display: inline-block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+  transition-delay: calc(var(--char-index, 0) * 24ms);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .store-dark-float {
     animation: store-dark-float 6.2s ease-in-out infinite;
@@ -226,6 +232,12 @@ body:has(.store-footer[data-in-view="true"]) .store-whatsapp-widget {
   .store-product-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  }
+
+  .store-rail-item:hover .store-rail-char,
+  .store-rail-item:focus-visible .store-rail-char {
+    transform: translateX(5px);
+    color: #14161a;
   }
 }
 

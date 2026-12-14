@@ -94,27 +94,27 @@ export default function HeroSection() {
       {/* Top breathing space matching the fixed transparent Navbar height */}
       <div aria-hidden="true" className="h-[72px] sm:h-24 shrink-0" />
 
-      {/* Center Editorial 2-Column Studio Composition */}
-      <div className="relative flex-1 max-w-[1440px] mx-auto w-full px-6 sm:px-12 lg:px-16 xl:px-24 md:pr-20 lg:pr-28 xl:pr-32 flex items-center">
-        <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] items-center gap-6 sm:gap-8 lg:gap-6 py-2 sm:py-4">
-          {/* Left Column: Bold Tech Headline, Concise 2-Line Copy & Elevated CTA */}
-          <div className="store-hero-copy order-2 md:order-1 max-w-[600px] flex flex-col items-start text-left">
+      {/* Center Editorial 2-Column Studio Composition (Larger commanding scale) */}
+      <div className="relative flex-1 max-w-[1600px] mx-auto w-full px-6 sm:px-12 lg:px-16 xl:px-24 md:pr-20 lg:pr-28 xl:pr-32 flex items-center">
+        <div className="w-full grid grid-cols-1 md:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] items-center gap-6 sm:gap-8 lg:gap-8 py-3 sm:py-5">
+          {/* Left Column: Larger Bold Tech Headline, Crisp 2-Line Copy & Elevated CTA */}
+          <div className="store-hero-copy order-2 md:order-1 max-w-[680px] flex flex-col items-start text-left">
             {featured ? (
               <>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7c8087] mb-3">
+                <p className="text-xs sm:text-[13px] font-bold uppercase tracking-[0.18em] text-[#7c8087] mb-3">
                   {featured.brand}
                 </p>
-                <h1 className="text-[clamp(2.2rem,3.9vw,3.65rem)] font-extrabold tracking-[-0.036em] leading-[1.07] text-[#222428] text-balance">
+                <h1 className="text-[clamp(2.5rem,4.55vw,4.55rem)] font-extrabold tracking-[-0.036em] leading-[1.05] text-[#222428] text-balance">
                   {featured.name}
                 </h1>
-                <p className="mt-5 text-[13.5px] sm:text-[14px] leading-[1.8] font-normal text-[#7c8087] max-w-[410px]">
+                <p className="mt-5 sm:mt-6 text-[14.5px] sm:text-[16px] lg:text-[17px] leading-[1.78] font-normal text-[#7c8087] max-w-[480px]">
                   {featured.subtitle ||
                     "Tecnología seleccionada con diseño limpio y calidad real en un solo lugar."}
                 </p>
-                <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-5">
+                <div className="mt-9 sm:mt-11 flex flex-wrap items-center gap-5">
                   <Link
                     href={productHref(featured)}
-                    className="store-btn-sheen group inline-flex items-center justify-center gap-2.5 min-w-[196px] sm:min-w-[214px] min-h-[50px] sm:min-h-[54px] px-9 py-3.5 rounded-[7px] bg-[#2a2c30] hover:bg-[#141518] text-white text-[12px] font-bold uppercase tracking-[0.18em] shadow-[0_14px_28px_-10px_rgba(0,0,0,0.34)] hover:shadow-[0_18px_34px_-10px_rgba(0,0,0,0.42)] active:scale-[0.98] transition-all duration-200"
+                    className="store-btn-sheen group inline-flex items-center justify-center gap-3 min-w-[216px] sm:min-w-[240px] min-h-[54px] sm:min-h-[60px] px-10 py-4 rounded-[8px] bg-[#2a2c30] hover:bg-[#141518] text-white text-[12.5px] sm:text-[13px] font-bold uppercase tracking-[0.18em] shadow-[0_16px_32px_-10px_rgba(0,0,0,0.34)] hover:shadow-[0_20px_38px_-10px_rgba(0,0,0,0.42)] active:scale-[0.98] transition-all duration-200"
                   >
                     <span>Ver más</span>
                     <ArrowRight
@@ -124,7 +124,7 @@ export default function HeroSection() {
                   </Link>
                   <Link
                     href="#catalogo"
-                    className="inline-flex items-center min-h-[50px] px-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6e7278] hover:text-[#222428] transition-colors"
+                    className="inline-flex items-center min-h-[54px] px-3 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.14em] text-[#6e7278] hover:text-[#222428] transition-colors"
                   >
                     Catálogo
                   </Link>
@@ -132,22 +132,22 @@ export default function HeroSection() {
               </>
             ) : (
               <>
-                <h1 className="text-[clamp(2.2rem,3.9vw,3.65rem)] font-extrabold tracking-[-0.036em] leading-[1.07] text-[#222428]">
+                <h1 className="text-[clamp(2.5rem,4.55vw,4.55rem)] font-extrabold tracking-[-0.036em] leading-[1.05] text-[#222428]">
                   <span className="md:whitespace-nowrap">Tecnología esencial</span>
                   <span className="block">para tu día a día</span>
                 </h1>
 
-                <p className="mt-5 text-[13.5px] sm:text-[14px] leading-[1.8] font-normal text-[#7c8087] max-w-[400px]">
+                <p className="mt-5 sm:mt-6 text-[14.5px] sm:text-[16px] lg:text-[17px] leading-[1.78] font-normal text-[#7c8087] max-w-[480px]">
                   Audio, wearables, energía y periféricos seleccionados.
                   <span className="sm:block">
                     Diseño limpio y calidad real en un solo lugar.
                   </span>
                 </p>
 
-                <div className="mt-8 sm:mt-10">
+                <div className="mt-9 sm:mt-11">
                   <Link
                     href="#catalogo"
-                    className="store-btn-sheen group inline-flex items-center justify-center gap-2.5 min-w-[196px] sm:min-w-[214px] min-h-[50px] sm:min-h-[54px] px-9 py-3.5 rounded-[7px] bg-[#2a2c30] hover:bg-[#141518] text-white text-[12px] font-bold uppercase tracking-[0.18em] shadow-[0_14px_28px_-10px_rgba(0,0,0,0.34)] hover:shadow-[0_18px_34px_-10px_rgba(0,0,0,0.42)] active:scale-[0.98] transition-all duration-200"
+                    className="store-btn-sheen group inline-flex items-center justify-center gap-3 min-w-[216px] sm:min-w-[240px] min-h-[54px] sm:min-h-[60px] px-10 py-4 rounded-[8px] bg-[#2a2c30] hover:bg-[#141518] text-white text-[12.5px] sm:text-[13px] font-bold uppercase tracking-[0.18em] shadow-[0_16px_32px_-10px_rgba(0,0,0,0.34)] hover:shadow-[0_20px_38px_-10px_rgba(0,0,0,0.42)] active:scale-[0.98] transition-all duration-200"
                   >
                     <span>Ver más</span>
                     <ArrowRight
@@ -160,9 +160,9 @@ export default function HeroSection() {
             )}
           </div>
 
-          {/* Right Column: Large Sculptural Matte-Black Studio Hardware (Clean & Static) */}
+          {/* Right Column: Larger Sculptural Matte-Black Studio Hardware (Clean & Static) */}
           <div className="order-1 md:order-2 relative flex items-center justify-center md:justify-end">
-            <div className="relative w-[84vw] max-w-[330px] sm:max-w-[430px] md:w-full md:max-w-[490px] lg:max-w-[560px] xl:max-w-[600px] aspect-square flex items-center justify-center">
+            <div className="relative w-[88vw] max-w-[360px] sm:max-w-[480px] md:w-full md:max-w-[540px] lg:max-w-[630px] xl:max-w-[700px] 2xl:max-w-[760px] aspect-square flex items-center justify-center">
               <img
                 src={heroImage}
                 alt={heroImageAlt}
@@ -179,7 +179,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Right-Edge Vertical Navigation Rail with Live Scroll-Spy */}
+      {/* Right-Edge Vertical Navigation Rail with Staggered Letter Wave (Option 4) & Live Scroll-Spy */}
       <nav
         aria-label="Secciones de portada"
         className="hidden md:flex flex-col items-end justify-center gap-9 lg:gap-11 absolute right-0 top-1/2 -translate-y-1/2 z-20 py-4"
@@ -190,22 +190,34 @@ export default function HeroSection() {
             <Link
               key={item.id}
               href={item.href}
+              aria-label={item.label}
               aria-current={isActive ? "location" : undefined}
-              className={`group relative flex items-center justify-center pr-5 lg:pr-6 py-2.5 text-[11.5px] lg:text-[12px] tracking-[0.06em] transition-colors ${
+              className={`store-rail-item group relative flex items-center justify-center pr-5 lg:pr-6 py-2.5 text-[12px] lg:text-[13px] tracking-[0.06em] transition-colors ${
                 isActive
-                  ? "font-bold text-[#222428]"
-                  : "font-medium text-[#92969d] hover:text-[#222428]"
+                  ? "font-bold text-[#14161a]"
+                  : "font-medium text-[#8e9299] hover:text-[#14161a]"
               }`}
             >
-              <span className="[writing-mode:vertical-rl] rotate-180 leading-none">
-                {item.label}
+              <span
+                aria-hidden="true"
+                className="[writing-mode:vertical-rl] rotate-180 inline-flex leading-none"
+              >
+                {Array.from(item.label).map((char, charIndex) => (
+                  <span
+                    key={`${item.id}-${charIndex}`}
+                    className="store-rail-char"
+                    style={{ "--char-index": charIndex } as React.CSSProperties}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                ))}
               </span>
               <span
                 aria-hidden="true"
-                className={`absolute right-0 inset-y-0.5 w-[4px] transition-colors ${
+                className={`absolute right-0 inset-y-0.5 w-[4px] transition-colors duration-200 ${
                   isActive
-                    ? "bg-[#222428]"
-                    : "bg-transparent group-hover:bg-neutral-300"
+                    ? "bg-[#14161a]"
+                    : "bg-transparent group-hover:bg-[#14161a]/40"
                 }`}
               />
             </Link>
@@ -214,15 +226,15 @@ export default function HeroSection() {
       </nav>
 
       {/* Bottom-Left Architectural Studio Phone Anchor */}
-      <div className="relative z-10 max-w-[1440px] mx-auto w-full px-6 sm:px-12 lg:px-16 xl:px-24 pb-7 sm:pb-10 pt-2 shrink-0">
+      <div className="relative z-10 max-w-[1600px] mx-auto w-full px-6 sm:px-12 lg:px-16 xl:px-24 pb-7 sm:pb-10 pt-2 shrink-0">
         <div className="flex items-center gap-4">
-          <span aria-hidden="true" className="w-[2.5px] h-5 bg-[#222428] shrink-0" />
+          <span aria-hidden="true" className="w-[2.5px] h-6 bg-[#222428] shrink-0" />
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Contactar por WhatsApp al ${formattedPhone}`}
-            className="text-[14px] sm:text-[15px] font-extrabold tracking-[0.03em] text-[#222428] hover:opacity-70 transition-opacity tabular-nums"
+            className="text-[15px] sm:text-[16.5px] font-extrabold tracking-[0.03em] text-[#222428] hover:opacity-70 transition-opacity tabular-nums"
           >
             {formattedPhone}
           </a>
