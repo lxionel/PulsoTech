@@ -24,6 +24,14 @@ const spaceGrotesk = localFont({
   display: "swap",
 });
 
+const instrumentSerif = localFont({
+  src: "./fonts/instrument-serif-latin.woff2",
+  variable: "--font-serif",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   robots: { index: STORE_INDEXABLE, follow: STORE_INDEXABLE },
   title: "PulsoTech",
@@ -40,7 +48,7 @@ export default function RootLayout({
     <html
       lang="es"
       data-scroll-behavior="smooth"
-      className={`${plusJakarta.variable} ${spaceGrotesk.variable} h-full antialiased scroll-smooth`}
+      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} h-full antialiased scroll-smooth`}
       suppressHydrationWarning
     >
       <body

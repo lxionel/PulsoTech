@@ -12,7 +12,7 @@ import { isStorefrontProduct } from "@/lib/commerce";
 
 const SIDE_RAIL_ITEMS = [
   { id: "inicio", label: "Inicio", href: "#inicio" },
-  { id: "ecosistema", label: "Ecosistema", href: "#ecosistema" },
+  { id: "anuncios", label: "Anuncios", href: "#anuncios" },
   { id: "categorias", label: "Categorías", href: "#categorias" },
   { id: "catalogo", label: "Catálogo", href: "#catalogo" },
 ];
