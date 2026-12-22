@@ -16,25 +16,18 @@ export default function HeroSection() {
   const heroBgUrl = getAssetUrl("/images/banners/hero-ecosystem-studio.webp");
 
   return (
-    <div className="store-motion relative w-full md:min-h-[560px] lg:min-h-[600px] pt-[70px] sm:pt-[78px] overflow-hidden bg-[#0b0e13] text-white flex flex-col md:flex-row md:items-center select-none">
-      {/* Mobile clean top studio visual (zero text overlap on phones) */}
-      <div className="relative md:hidden w-full h-[240px] sm:h-[300px] overflow-hidden shrink-0">
-        <img
-          src={heroBgUrl}
-          alt="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio"
-          fetchPriority="high"
-          decoding="async"
-          className="w-full h-full object-cover object-[76%_center] select-none pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(11, 14, 19, 0.45) 0%, rgba(11, 14, 19, 0) 28%, rgba(11, 14, 19, 0.72) 78%, #0b0e13 100%)",
-          }}
-        />
-      </div>
+    <div className="store-motion relative w-full min-h-[196px] sm:min-h-[250px] md:min-h-[540px] lg:min-h-[600px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#0b0e13] text-white flex items-center select-none">
+      {/* Mobile scaled-down studio photograph (stays cleanly below header & right of copy) */}
+      <div
+        role="img"
+        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio"
+        className="md:hidden absolute inset-0 bg-no-repeat"
+        style={{
+          backgroundImage: `url("${heroBgUrl}")`,
+          backgroundSize: "92% auto",
+          backgroundPosition: "118% 82%",
+        }}
+      />
 
       {/* Desktop full-bleed edge-to-edge studio photograph */}
       <div
@@ -44,7 +37,15 @@ export default function HeroSection() {
         style={{ backgroundImage: `url("${heroBgUrl}")` }}
       />
 
-      {/* Desktop seamless dark studio scrim */}
+      {/* Seamless Dark Studio Scrim */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 md:hidden"
+        style={{
+          background:
+            "linear-gradient(90deg, #0b0e13 0%, rgba(11, 14, 19, 0.96) 36%, rgba(11, 14, 19, 0.58) 54%, rgba(11, 14, 19, 0.08) 76%, rgba(11, 14, 19, 0) 100%), linear-gradient(180deg, rgba(11, 14, 19, 0.82) 0%, rgba(11, 14, 19, 0.1) 30%, rgba(11, 14, 19, 0) 78%, rgba(11, 14, 19, 0.3) 100%)",
+        }}
+      />
       <div
         aria-hidden="true"
         className="hidden md:block absolute inset-0"
@@ -55,26 +56,26 @@ export default function HeroSection() {
       />
 
       {/* Aligned Editorial Content Container */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 xl:px-20 pt-3 pb-11 sm:pb-14 md:py-16 lg:py-20">
-        <div className="store-hero-copy max-w-[490px] flex flex-col items-start text-left">
-          <h1 className="text-[clamp(1.85rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.032em] leading-[1.08] text-white">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-4 sm:py-7 md:py-16 lg:py-20">
+        <div className="store-hero-copy max-w-[56%] sm:max-w-[52%] md:max-w-[490px] flex flex-col items-start text-left">
+          <h1 className="text-[16.5px] sm:text-[23px] md:text-[clamp(1.85rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.028em] leading-[1.1] text-white">
             <span className="block">Todo tu equipo,</span>
             <span className="block">en un solo lugar.</span>
           </h1>
 
-          <p className="mt-3.5 sm:mt-4 text-[14px] sm:text-[15px] leading-[1.65] text-[#b9c2d0] max-w-[420px]">
-            Audífonos, wearables, energía y periféricos originales seleccionados con criterio para tu día a día.
+          <p className="mt-1.5 sm:mt-2.5 md:mt-4 text-[10px] sm:text-[12.5px] md:text-[15px] leading-[1.42] md:leading-[1.65] text-[#c2cad7] max-w-[185px] sm:max-w-[300px] md:max-w-[420px]">
+            Audífonos, wearables, energía y periféricos originales para tu día a día.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-3 sm:mt-4 md:mt-6">
             <Link
               href="#catalogo"
-              className="store-btn-sheen group inline-flex items-center justify-center gap-2 h-[42px] px-5 rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[12px] font-bold uppercase tracking-[0.1em] shadow-[0_12px_24px_-10px_rgba(0,0,0,0.5)] transition-all duration-200"
+              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[29px] sm:h-[34px] md:h-[42px] px-3 sm:px-4 md:px-5 rounded-[4px] md:rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[9.5px] sm:text-[10.5px] md:text-[12px] font-bold uppercase tracking-[0.08em] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)] transition-all duration-200"
             >
               <span>Ver productos</span>
               <ArrowRight
                 aria-hidden="true"
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-3.5 md:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </Link>
           </div>

@@ -233,8 +233,8 @@ export default function ProductCatalog({
     : "Catálogo de Productos";
 
   return (
-    <section id="catalogo" className="w-full bg-white py-14 sm:py-18">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 lg:pr-24">
+    <section id="catalogo" className="w-full bg-white py-10 sm:py-16">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 lg:pr-24">
       {/* Catalog Title Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#e7eaef]">
         <div className="space-y-1.5 text-left">
@@ -610,7 +610,7 @@ export default function ProductCatalog({
           {isLoading && products.length === 0 ? (
             <div role="status" className="py-16 text-center text-sm text-neutral-500">Cargando productos...</div>
           ) : sortedProducts.length > 0 ? (
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${compactFilters ? "lg:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3"} gap-4 sm:gap-6`}>
+            <div className={`grid grid-cols-2 ${compactFilters ? "lg:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3"} gap-3 sm:gap-5`}>
               {sortedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

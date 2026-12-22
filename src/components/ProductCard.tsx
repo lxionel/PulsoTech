@@ -155,7 +155,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="store-motion store-product-card group relative rounded-[14px] bg-white border border-[#e7eaef] hover:border-[#cfd5df] transition-[transform,box-shadow,border-color] duration-300 flex flex-col justify-between overflow-hidden h-full">
-      <div className="p-5 pb-4 flex-1 flex flex-col">
+      <div className="p-3 sm:p-5 pb-3 sm:pb-4 flex-1 flex flex-col">
         {/* Top Meta Row: Category & Status + Favorite */}
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -187,7 +187,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <Link
           href={productHref(product)}
           aria-label={`Ver ${product.name}`}
-          className="relative w-full h-[172px] flex items-center justify-center p-2 mb-4 overflow-hidden group/image"
+          className="relative w-full h-[120px] sm:h-[172px] flex items-center justify-center p-1.5 sm:p-2 mb-3 sm:mb-4 overflow-hidden group/image"
         >
           <img
             src={primaryImage}
@@ -252,21 +252,21 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
 
         {/* Left-Aligned Title */}
-        <Link href={productHref(product)} className="block mb-3.5">
-          <h3 className="text-[15.5px] font-bold text-[#14161a] leading-snug line-clamp-2 min-h-[2.7em]">
+        <Link href={productHref(product)} className="block mb-2.5 sm:mb-3.5">
+          <h3 className="text-[13px] sm:text-[15.5px] font-bold text-[#14161a] leading-snug line-clamp-2 min-h-[2.6em]">
             {product.name}
           </h3>
         </Link>
 
         {/* Original PulsoTech Clean Hairline 2x2 Spec Sheet */}
         {specPairs.length > 0 && (
-          <div className="border-y border-[#e7eaef] py-2.5 grid grid-cols-2 gap-x-3.5 gap-y-2.5 mt-auto">
+          <div className="border-y border-[#e7eaef] py-2 sm:py-2.5 grid grid-cols-2 gap-x-2 sm:gap-x-3.5 gap-y-2 sm:gap-y-2.5 mt-auto">
             {specPairs.map((spec) => (
               <div key={spec.label} className="min-w-0">
-                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8a909c] truncate">
+                <span className="block text-[8.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[#8a909c] truncate">
                   {spec.label}
                 </span>
-                <strong className="block mt-0.5 text-[12px] font-bold text-[#14161a] truncate">
+                <strong className="block mt-0.5 text-[10.5px] sm:text-[12px] font-bold text-[#14161a] truncate">
                   {spec.value}
                 </strong>
               </div>
@@ -276,16 +276,16 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Bottom Price + SKU + Action */}
-      <div className="px-5 pb-5 pt-1 flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="px-3 sm:px-5 pb-3.5 sm:pb-5 pt-1 flex flex-col gap-2.5 sm:gap-3">
+        <div className="flex items-baseline justify-between gap-1.5">
           <span
-            className={`text-[19px] font-extrabold tracking-tight whitespace-nowrap tabular-nums ${
+            className={`text-[15px] sm:text-[19px] font-extrabold tracking-tight whitespace-nowrap tabular-nums ${
               isOutOfStock ? "text-[#5b616d]" : "text-[#14161a]"
             }`}
           >
             {STORE_SETTINGS.currencySymbol.trim()} {product.price.toFixed(2)}
           </span>
-          <span className="text-[10.5px] font-semibold tracking-[0.04em] text-[#8a909c] uppercase tabular-nums">
+          <span className="hidden sm:inline text-[10.5px] font-semibold tracking-[0.04em] text-[#8a909c] uppercase tabular-nums">
             PT-{product.id}
           </span>
         </div>

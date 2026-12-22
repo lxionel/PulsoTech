@@ -177,12 +177,12 @@ export default function Navbar({
       }`}
     >
       <div
-        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 flex items-center justify-between gap-4 transition-[height] duration-250 ${
-          overlaysHero && !isScrolled ? "h-[74px] sm:h-[82px]" : "h-16"
+        className={`relative w-full max-w-[1440px] mx-auto px-3.5 sm:px-8 md:px-12 lg:px-16 xl:px-20 flex items-center justify-between gap-2 md:gap-4 transition-[height] duration-250 ${
+          overlaysHero && !isScrolled ? "h-12 sm:h-14 md:h-[82px]" : "h-12 sm:h-14 md:h-16"
         }`}
       >
-        {/* Left: Mobile Menu Toggle + Serif PulsoTech Wordmark + Desktop Nav */}
-        <div className="flex items-center gap-3 sm:gap-10 min-w-0">
+        {/* Left: Mobile Menu Toggle + Desktop Logo & Nav */}
+        <div className="flex items-center gap-3 md:gap-10 min-w-0">
           <button
             ref={menuButtonRef}
             type="button"
@@ -213,11 +213,13 @@ export default function Navbar({
             )}
           </button>
 
-          <Logo
-            size="sm"
-            inverted={invertedOverHero}
-            onClick={() => setIsMenuOpen(false)}
-          />
+          <div className="md:static absolute left-1/2 -translate-x-1/2 md:translate-x-0">
+            <Logo
+              size="sm"
+              inverted={invertedOverHero}
+              onClick={() => setIsMenuOpen(false)}
+            />
+          </div>
 
           <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-7">
             {desktopLinks.map((item) => (
@@ -248,13 +250,13 @@ export default function Navbar({
         </div>
 
         {/* Right: Clean Utility Cluster (Search + Favorites + Bag with Subtotal) */}
-        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-2 md:gap-3.5 shrink-0">
           <button
             type="button"
             onClick={handleSearchClick}
             aria-label="Buscar productos"
             title="Buscar"
-            className={`min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer ${
+            className={`hidden sm:inline-flex min-h-9 min-w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
               invertedOverHero
                 ? "text-white/90 hover:text-white hover:bg-white/10"
                 : "text-[#14161a] hover:bg-black/5"
