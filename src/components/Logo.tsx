@@ -20,17 +20,10 @@ export default function Logo({
 }: LogoProps) {
   const textSize =
     size === "sm"
-      ? "text-[21px] sm:text-[24px]"
+      ? "text-[28px] sm:text-[32px]"
       : size === "lg"
-      ? "text-[26px] sm:text-[30px]"
-      : "text-[23px] sm:text-[26px]";
-
-  const dotSize =
-    size === "sm"
-      ? "w-[5px] h-[5px]"
-      : size === "lg"
-      ? "w-[6px] h-[6px]"
-      : "w-[5.5px] h-[5.5px]";
+      ? "text-[34px] sm:text-[38px]"
+      : "text-[30px] sm:text-[34px]";
 
   return (
     <Link
@@ -39,46 +32,13 @@ export default function Logo({
       aria-label="PulsoTech — Inicio"
       className={`inline-flex items-baseline group select-none ${className}`}
     >
-      {showText ? (
-        <>
-          <span
-            className={`font-black tracking-[-0.055em] leading-none transition-colors ${textSize} ${
-              inverted ? "text-white" : "text-[#111215]"
-            }`}
-          >
-            PULSO
-            <span
-              className={`font-semibold tracking-[-0.03em] transition-colors ${
-                inverted
-                  ? "text-white/55 group-hover:text-white"
-                  : "text-[#6b6f78] group-hover:text-[#111215]"
-              }`}
-            >
-              TECH
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className={`inline-block rounded-full ml-0.5 mb-[1px] transition-transform duration-200 group-hover:scale-125 ${dotSize} ${
-              inverted ? "bg-white" : "bg-[#111215]"
-            }`}
-          />
-        </>
-      ) : (
-        <span
-          className={`font-black tracking-[-0.06em] leading-none ${textSize} ${
-            inverted ? "text-white" : "text-[#111215]"
-          }`}
-        >
-          PT
-          <span
-            aria-hidden="true"
-            className={`inline-block rounded-full ml-0.5 mb-[1px] ${dotSize} ${
-              inverted ? "bg-white" : "bg-[#111215]"
-            }`}
-          />
-        </span>
-      )}
+      <span
+        className={`store-serif font-normal tracking-[0.01em] leading-none transition-colors ${textSize} ${
+          inverted ? "text-white" : "text-[#14161a]"
+        }`}
+      >
+        {showText ? "PulsoTech" : "PT"}
+      </span>
     </Link>
   );
 }

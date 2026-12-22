@@ -19,10 +19,82 @@ body {
 
 #catalogo,
 #categorias,
+#confianza,
 #ecosistema,
 #anuncios {
   scroll-margin-top: 72px;
 }
+
+.store-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.store-hero-studio-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 32%, #000 94%, transparent 100%);
+}
+
+/* Right-edge vertical circular social rail */
+.store-social-rail::before,
+.store-social-rail::after {
+  content: "";
+  align-self: flex-end;
+  margin-right: 21px;
+  width: 1px;
+  height: 40px;
+  background: rgba(91, 97, 109, 0.28);
+}
+
+.store-soc {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 21px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.store-soc svg {
+  flex: none;
+  width: 40px;
+  height: 19px;
+}
+
+.store-soc span {
+  white-space: nowrap;
+  padding-left: 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.store-soc:hover,
+.store-soc:focus-visible {
+  width: 142px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.store-soc:hover span,
+.store-soc:focus-visible span {
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+
+.store-soc-ig span {
+  background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.store-soc-tk span { color: #000000; }
+.store-soc-fb span { color: #1877f2; }
+.store-soc-wa span { color: #1fa855; }
 
 /* The footer provides its own contact link, so the floating badge need not cover it. */
 body:has(.store-footer[data-in-view="true"]) .store-whatsapp-widget {

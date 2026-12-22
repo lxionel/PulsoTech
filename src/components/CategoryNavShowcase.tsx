@@ -75,7 +75,7 @@ export default function CategoryNavShowcase({
         aria-label="Explora por categoría"
         className="store-motion w-full bg-white py-8 sm:py-10 select-none"
       >
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 lg:pr-24">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             {COMPACT_CATEGORIES.map((item) => {
               const selected = isCategorySelected(item.query);
@@ -125,7 +125,7 @@ export default function CategoryNavShowcase({
       aria-label="Explora por categoría"
       className="store-motion w-full bg-white py-14 sm:py-20 select-none"
     >
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 lg:pr-24">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 sm:mb-10">
           <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.03em] text-[#14161a]">
             Explora por categoría
@@ -138,14 +138,14 @@ export default function CategoryNavShowcase({
           </Link>
         </div>
 
-        {/* Pure Clean Asymmetric Bento Grid (No descriptions, balanced studio framing) */}
+        {/* Pure Clean Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left Featured Card: Audífonos */}
           <button
             type="button"
             data-available="true"
             onClick={() => handleSelect("audífonos")}
-            className="store-category store-bento-card group relative lg:col-span-5 rounded-3xl border border-black/8 p-6 sm:p-7 flex flex-col justify-between text-left overflow-hidden min-h-[380px] sm:min-h-[450px] cursor-pointer"
+            className="store-category store-bento-card group relative lg:col-span-5 rounded-3xl border border-black/8 p-5 sm:p-7 flex flex-col justify-between text-left overflow-hidden min-h-[280px] sm:min-h-[380px] lg:min-h-[450px] cursor-pointer"
             style={{
               backgroundImage:
                 "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0) 58%), linear-gradient(135deg, #eceef3 0%, #e2e5ec 52%, #d5dae3 100%)",
@@ -244,16 +244,16 @@ export default function CategoryNavShowcase({
               type="button"
               data-available="true"
               onClick={() => handleSelect("periféricos")}
-              className="store-category store-bento-card sm:col-span-2 group relative rounded-3xl bg-gradient-to-r from-[#f6f6f7] via-[#eff0f3] to-[#e4e6eb] border border-black/7 p-6 sm:px-8 flex items-center justify-between gap-6 text-left overflow-hidden min-h-[190px] cursor-pointer"
+              className="store-category store-bento-card sm:col-span-2 group relative rounded-3xl bg-gradient-to-r from-[#f6f6f7] via-[#eff0f3] to-[#e4e6eb] border border-black/7 p-5 sm:p-6 sm:px-8 flex items-center justify-between gap-4 sm:gap-6 text-left overflow-hidden min-h-[160px] sm:min-h-[190px] cursor-pointer"
             >
-              <div className="relative z-10 flex flex-col justify-between h-full gap-4">
+              <div className="relative z-10 flex flex-col justify-between h-full gap-4 min-w-0">
                 <span
                   aria-hidden="true"
                   className="w-8 h-8 rounded-full bg-white border border-black/10 group-hover:bg-[#15161a] group-hover:text-white flex items-center justify-center text-[#14161a] transition-colors"
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
-                <h3 className="text-2xl font-extrabold tracking-tight text-[#14161a]">
+                <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#14161a]">
                   Periféricos
                 </h3>
               </div>
@@ -263,7 +263,7 @@ export default function CategoryNavShowcase({
                 alt="Teclado compacto y mouse inalámbrico negro mate"
                 loading="lazy"
                 decoding="async"
-                className="w-44 sm:w-64 h-28 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-x-1 [filter:drop-shadow(0_16px_20px_rgba(15,23,42,0.18))] select-none pointer-events-none shrink-0"
+                className="w-36 sm:w-64 h-24 sm:h-36 object-contain transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-x-1 [filter:drop-shadow(0_16px_20px_rgba(15,23,42,0.18))] select-none pointer-events-none shrink-0"
               />
             </button>
           </div>

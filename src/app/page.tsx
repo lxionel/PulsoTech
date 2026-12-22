@@ -2,32 +2,33 @@
 
 import React from "react";
 import Navbar from "@/components/Navbar";
+import SocialRail from "@/components/SocialRail";
 import HeroSection from "@/components/HeroSection";
-import EcosystemSpotlight from "@/components/EcosystemSpotlight";
 import CategoryNavShowcase from "@/components/CategoryNavShowcase";
 import ProductCatalog from "@/components/ProductCatalog";
+import EcosystemSpotlight from "@/components/EcosystemSpotlight";
 import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#fbfbfd] text-[#111113]">
-      {/* Cabecera minimalista transparente integrada con el lienzo claro de portada */}
+    <div className="min-h-screen flex flex-col bg-white text-[#14161a]">
       <Navbar isTransparent={true} />
+      <SocialRail />
 
       <main className="flex-1">
-        {/* 1. Portada de estudio minimalista a pantalla completa */}
+        {/* 1. Portada de estudio a ancho completo */}
         <section id="inicio" className="relative w-full">
           <HeroSection />
         </section>
 
-        {/* 2. Vitrina oscura interactiva del ecosistema tecnológico */}
-        <EcosystemSpotlight />
-
-        {/* 3. Estructura editorial Bento de categorías */}
+        {/* 2. Categorías con medallones limpios sobre fondo blanco */}
         <CategoryNavShowcase />
 
-        {/* 4. Catálogo general de productos */}
+        {/* 3. Catálogo PulsoTech con fichas técnicas limpias */}
         <ProductCatalog />
+
+        {/* 4. Respaldo y confianza PulsoTech */}
+        <EcosystemSpotlight />
       </main>
 
       <Footer />

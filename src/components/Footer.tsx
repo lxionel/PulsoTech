@@ -64,19 +64,14 @@ export default function Footer() {
       ref={footerRef}
       id="garantia"
       data-in-view={inView}
-      className="store-footer bg-[#0d0e11] text-white border-t border-white/10"
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse 60% 35% at 50% 0%, rgba(255,255,255,0.06) 0%, rgba(13,14,17,0) 70%)",
-      }}
+      className="store-footer bg-[#0f1115] text-white border-t border-white/10"
     >
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-12 lg:px-16 xl:px-24">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-12 lg:px-16 xl:px-20 lg:pr-24">
         <div className="flex flex-col gap-6 border-b border-white/12 py-10 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-12">
           <div>
             <Logo size="lg" inverted className="w-fit" />
-            <p className="mt-3 text-sm text-white/60 leading-relaxed">Chimbote, Perú</p>
             {commerceSettings.owner && (
-              <p className="mt-1.5 text-xs text-white/50 leading-6">
+              <p className="mt-2.5 text-xs text-white/50 leading-6">
                 {commerceSettings.owner}
                 {commerceSettings.ruc && <> · RUC {commerceSettings.ruc}</>}
               </p>

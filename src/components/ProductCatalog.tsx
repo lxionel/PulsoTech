@@ -233,27 +233,22 @@ export default function ProductCatalog({
     : "Catálogo de Productos";
 
   return (
-    <section id="catalogo" className="w-full bg-[#f5f6f8] border-t border-black/6 py-14 sm:py-18">
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24">
+    <section id="catalogo" className="w-full bg-white py-14 sm:py-18">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 lg:pr-24">
       {/* Catalog Title Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-black/8">
-        <div className="space-y-1.5 sm:space-y-2 text-center sm:text-left">
-          <div className="flex justify-center sm:justify-start items-center gap-2 text-[11px] sm:text-xs font-semibold text-neutral-500 uppercase tracking-wider">
-            <span>Inicio</span>
-            <span className="text-neutral-300">/</span>
-            <span className="text-neutral-900 font-bold">{breadcrumbLabel}</span>
-          </div>
-          <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-[-0.03em] text-[#14161a]">
-            {categoryTitle}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#e7eaef]">
+        <div className="space-y-1.5 text-left">
+          <h2 className="text-2xl sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#14161a]">
+            {selectedCategory === "todos" ? "Catálogo" : categoryTitle}
           </h2>
-          <p className="text-sm text-[#60646c] max-w-2xl leading-relaxed">
-            Explora nuestros modelos disponibles y coordina tu pedido directo por WhatsApp.
+          <p className="text-sm text-[#5b616d] max-w-2xl leading-relaxed">
+            Equipos verificados y nuevos ingresos de catálogo.
           </p>
         </div>
 
         {/* Search Input */}
-        <div ref={searchBox} className="relative w-full md:w-80 shrink-0" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false); }}>
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <div ref={searchBox} className="relative w-full md:w-76 shrink-0" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false); }}>
+          <Search className="w-4 h-4 text-[#8a909c] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label="Buscar productos"
@@ -262,7 +257,7 @@ export default function ProductCatalog({
             onChange={(e) => { setSearchQuery(e.target.value); setSearchFocused(true); }}
             onFocus={() => setSearchFocused(true)}
             onKeyDown={(event) => { if (event.key === "Escape") setSearchFocused(false); if (event.key === "ArrowDown" && suggestions.length) { event.preventDefault(); searchBox.current?.querySelector<HTMLAnchorElement>("nav a")?.focus(); } }}
-            className="w-full min-h-12 sm:min-h-0 pl-10 pr-9 py-2.5 rounded-xl bg-white border border-neutral-200 text-base sm:text-xs font-medium text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-neutral-900 transition-colors shadow-2xs"
+            className="w-full min-h-11 sm:min-h-0 pl-10 pr-9 py-2.5 rounded-full bg-[#f5f6f8] border border-[#e7eaef] text-base sm:text-xs font-medium text-[#14161a] placeholder-[#8a909c] focus:outline-none focus:bg-white focus:border-[#14161a] transition-colors"
           />
           {searchQuery && (
             <button
@@ -497,7 +492,7 @@ export default function ProductCatalog({
                   <Filter className="w-3.5 h-3.5" />
                   <span>Filtros</span>
                   {activeFiltersCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-emerald-400 text-neutral-950 text-[10px] font-black inline-flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-[#14161a] text-white text-[10px] font-bold inline-flex items-center justify-center">
                       {activeFiltersCount}
                     </span>
                   )}

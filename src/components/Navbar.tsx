@@ -2,11 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import {
   ShoppingBag,
   Heart,
+  Search,
   X,
   Home,
   LayoutGrid,
@@ -31,16 +32,13 @@ export default function Navbar({
   isTransparent = false,
 }: NavbarProps = {}) {
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === "/";
   const overlaysHero = isTransparent && isHome;
-  const {
-    itemsCount,
-    setIsCartOpen,
-    favoritesCount,
-  } = useCart();
+  const { itemsCount, subtotal, setIsCartOpen, favoritesCount } = useCart();
 
   const [isScrolled, setIsScrolled] = React.useState(false);
-  const [isVisible, setIsVisible] = React.useState(true);
+  const [isDarkHero, setIsDarkHero] = React.useState(overlaysHero);
   const [isCatalogVisible, setIsCatalogVisible] = React.useState(false);
   const [isCategoriesVisible, setIsCategoriesVisible] = React.useState(false);
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -54,7 +52,6 @@ export default function Navbar({
     pathname.startsWith("/catalogo") ||
     pathname.startsWith("/producto");
   const isAudioActive = !isHome && isAudioCategory(currentCategory || "");
-  const lastScrollY = React.useRef(0);
 
   const closeMenu = () => {
     setIsMenuOpen(false);
@@ -83,50 +80,39 @@ export default function Navbar({
   }, [isMenuOpen]);
 
   React.useEffect(() => {
+    const syncHeroTheme = () => {
+      if (document.documentElement.dataset.heroDark === "false") {
+        setIsDarkHero(false);
+      } else {
+        setIsDarkHero(overlaysHero);
+      }
+    };
+    syncHeroTheme();
+    const observer = new MutationObserver(syncHeroTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-hero-dark"],
+    });
+    return () => observer.disconnect();
+  }, [overlaysHero]);
+
+  React.useEffect(() => {
     let ticking = false;
     let animationFrame = 0;
 
-    const updateActiveSection = () => {
+    const updateState = () => {
+      setIsScrolled(window.scrollY > 24);
       const catalog = document.getElementById("catalogo");
       const categories = document.getElementById("categorias");
-      setIsCatalogVisible(Boolean(catalog && catalog.getBoundingClientRect().top <= 110));
-      setIsCategoriesVisible(Boolean(categories && categories.getBoundingClientRect().top <= 130));
+      setIsCatalogVisible(Boolean(catalog && catalog.getBoundingClientRect().top <= 120));
+      setIsCategoriesVisible(Boolean(categories && categories.getBoundingClientRect().top <= 140));
     };
 
-    const initialY = window.scrollY;
-    lastScrollY.current = Math.max(0, initialY);
-    const initializationFrame = window.requestAnimationFrame(() => {
-      setIsScrolled(window.scrollY > 20);
-      setIsVisible(true);
-      updateActiveSection();
-    });
-
+    const initFrame = window.requestAnimationFrame(updateState);
     const handleScroll = () => {
       if (!ticking) {
         animationFrame = window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          updateActiveSection();
-
-          if (currentScrollY <= 20) {
-            setIsScrolled(false);
-            setIsVisible(true);
-            lastScrollY.current = Math.max(0, currentScrollY);
-            ticking = false;
-            return;
-          }
-
-          setIsScrolled(true);
-
-          const delta = currentScrollY - lastScrollY.current;
-          if (Math.abs(delta) >= 8) {
-            if (delta > 0 && currentScrollY > 80) {
-              setIsVisible(false);
-            } else if (delta < 0) {
-              setIsVisible(true);
-            }
-            lastScrollY.current = currentScrollY;
-          }
-
+          updateState();
           ticking = false;
         });
         ticking = true;
@@ -137,9 +123,29 @@ export default function Navbar({
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.cancelAnimationFrame(animationFrame);
-      window.cancelAnimationFrame(initializationFrame);
+      window.cancelAnimationFrame(initFrame);
     };
   }, [pathname]);
+
+  const handleSearchClick = () => {
+    setIsMenuOpen(false);
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Buscar productos"]');
+    if (input) {
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => input.focus(), 350);
+    } else {
+      router.push("/#catalogo");
+    }
+  };
+
+  const invertedOverHero = overlaysHero && !isScrolled && !isMenuOpen && isDarkHero;
+
+  const desktopLinks = [
+    { label: "Tienda", href: "/#catalogo", active: isCatalogActive || isStartActive },
+    { label: "Categorías", href: "/#categorias", active: isCategoriesActive },
+    { label: "Garantía", href: "/garantia-y-entregas/", active: pathname.startsWith("/garantia-y-entregas") },
+    { label: "Consultar pedido", href: "/pedido/", active: pathname.startsWith("/pedido") },
+  ];
 
   const menuLinks = [
     { label: "Inicio", href: "/#inicio", icon: Home, active: isStartActive },
@@ -158,27 +164,25 @@ export default function Navbar({
           setIsMenuOpen(false);
         }
       }}
-      className={`store-motion w-full transition-[transform,background-color,border-color,box-shadow] duration-300 ease-in-out z-50 ${
-        isVisible || isMenuOpen
-          ? "translate-y-0"
-          : "-translate-y-full pointer-events-none focus-within:translate-y-0 focus-within:pointer-events-auto"
-      } ${
+      className={`store-motion w-full transition-[background-color,border-color,box-shadow,color] duration-250 z-50 ${
         overlaysHero
           ? `fixed top-0 left-0 right-0 ${
               isScrolled || isMenuOpen
-                ? "bg-[#0d0e11]/95 backdrop-blur-md border-b border-white/10 text-white shadow-sm"
-                : "bg-[#0d0e11] text-white border-b border-white/10 shadow-none"
+                ? "bg-white text-[#14161a] border-b border-[#e7eaef] shadow-[0_2px_14px_rgba(15,23,42,0.05)]"
+                : invertedOverHero
+                ? "bg-transparent text-white border-b border-transparent"
+                : "bg-transparent text-[#14161a] border-b border-transparent"
             }`
-          : "sticky top-0 bg-[#0d0e11]/95 backdrop-blur-md text-white border-b border-white/10"
+          : "sticky top-0 bg-white text-[#14161a] border-b border-[#e7eaef]"
       }`}
     >
       <div
-        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 flex items-center justify-between gap-4 transition-[height] duration-300 ${
-          overlaysHero && !isScrolled ? "h-[72px] sm:h-20" : "h-16 sm:h-[72px]"
+        className={`w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 flex items-center justify-between gap-4 transition-[height] duration-250 ${
+          overlaysHero && !isScrolled ? "h-[74px] sm:h-[82px]" : "h-16"
         }`}
       >
-        {/* Top-Left: Asymmetric Minimalist 3-Line Menu Toggle + Brand Wordmark */}
-        <div className="flex items-center gap-3.5 sm:gap-5 shrink-0 min-w-0">
+        {/* Left: Mobile Menu Toggle + Serif PulsoTech Wordmark + Desktop Nav */}
+        <div className="flex items-center gap-3 sm:gap-10 min-w-0">
           <button
             ref={menuButtonRef}
             type="button"
@@ -186,98 +190,113 @@ export default function Navbar({
             aria-expanded={isMenuOpen}
             aria-controls="store-mobile-navigation"
             onClick={() => setIsMenuOpen((previous) => !previous)}
-            className="store-menu-toggle -ml-2 h-11 w-11 inline-flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            className={`store-menu-toggle md:hidden -ml-1.5 h-10 w-10 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+              invertedOverHero ? "text-white hover:bg-white/10" : "text-[#14161a] hover:bg-black/5"
+            }`}
           >
             {isMenuOpen ? (
               <X aria-hidden="true" className="w-5 h-5" strokeWidth={1.75} />
             ) : (
               <svg
                 aria-hidden="true"
-                className="w-[21px] h-[15px]"
+                className="w-[20px] h-[14px]"
                 viewBox="0 0 22 16"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
               >
-                <line x1="1" y1="2.5" x2="15" y2="2.5" />
+                <line x1="1" y1="2.5" x2="16" y2="2.5" />
                 <line x1="1" y1="8" x2="21" y2="8" />
-                <line x1="1" y1="13.5" x2="11" y2="13.5" />
+                <line x1="1" y1="13.5" x2="12" y2="13.5" />
               </svg>
             )}
           </button>
 
           <Logo
             size="sm"
-            inverted
+            inverted={invertedOverHero}
             onClick={() => setIsMenuOpen(false)}
           />
+
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-7">
+            {desktopLinks.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={`relative py-1 text-[13.5px] transition-colors ${
+                  invertedOverHero
+                    ? item.active
+                      ? "font-semibold text-white"
+                      : "font-medium text-white/75 hover:text-white"
+                    : item.active
+                    ? "font-semibold text-[#14161a]"
+                    : "font-medium text-[#3a404c] hover:text-[#14161a]"
+                }`}
+              >
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] transition-opacity duration-200 ${
+                    invertedOverHero ? "bg-white" : "bg-[#14161a]"
+                  } ${item.active ? "opacity-100" : "opacity-0"}`}
+                />
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        {/* Top-Right: Minimal Monochrome Social Icons + Fine Outline Favorites & Bag */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {/* Minimal Social Icons (Desktop / Tablet) */}
-          <div className="hidden sm:flex items-center gap-1">
-            <a
-              href={STORE_SETTINGS.social.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook de PulsoTech"
-              title="Facebook"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
-            >
-              <SocialIcon network="facebook" className="w-[14px] h-[14px]" />
-            </a>
-            <a
-              href={STORE_SETTINGS.social.tiktok}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="TikTok de PulsoTech"
-              title="TikTok"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
-            >
-              <SocialIcon network="tiktok" className="w-[14px] h-[14px]" />
-            </a>
-            <a
-              href={STORE_SETTINGS.social.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram de PulsoTech"
-              title="Instagram"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors"
-            >
-              <SocialIcon network="instagram" className="w-[15px] h-[15px]" />
-            </a>
-          </div>
+        {/* Right: Clean Utility Cluster (Search + Favorites + Bag with Subtotal) */}
+        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleSearchClick}
+            aria-label="Buscar productos"
+            title="Buscar"
+            className={`min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer ${
+              invertedOverHero
+                ? "text-white/90 hover:text-white hover:bg-white/10"
+                : "text-[#14161a] hover:bg-black/5"
+            }`}
+          >
+            <Search strokeWidth={1.7} className="w-[18px] h-[18px]" />
+          </button>
 
-          <span aria-hidden="true" className="hidden sm:block h-4 w-px bg-white/15 mx-1" />
-
-          {/* Fine Outline Favorites Icon */}
           <Link
             href="/favoritos/"
             onClick={() => setIsMenuOpen(false)}
             aria-current={pathname.startsWith("/favoritos") ? "page" : undefined}
             aria-label="Ver favoritos guardados"
             title="Mis Favoritos"
-            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className={`relative min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer ${
+              invertedOverHero
+                ? "text-white/90 hover:text-white hover:bg-white/10"
+                : "text-[#14161a] hover:bg-black/5"
+            }`}
           >
             <Heart
-              strokeWidth={1.75}
+              strokeWidth={1.7}
               className={`w-[18px] h-[18px] transition-transform duration-200 ${
-                favoritesCount > 0 ? "text-white fill-white" : ""
+                favoritesCount > 0
+                  ? invertedOverHero
+                    ? "fill-white text-white"
+                    : "fill-[#14161a] text-[#14161a]"
+                  : ""
               }`}
             />
-            {favoritesCount > 0 && (
-              <span
-                key={favoritesCount}
-                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-white text-[#0d0e11] min-w-3.5 h-3.5 tabular-nums"
-              >
-                {favoritesCount}
-              </span>
-            )}
+            <span
+              key={favoritesCount}
+              className={`store-feedback absolute top-1 right-0.5 sm:top-0 sm:-right-0.5 inline-flex items-center justify-center text-[10px] font-bold px-1 rounded-full min-w-4 h-4 tabular-nums ${
+                invertedOverHero
+                  ? "bg-white text-[#14161a]"
+                  : "bg-[#14161a] text-white"
+              }`}
+            >
+              {favoritesCount}
+            </span>
           </Link>
 
-          {/* Fine Outline Bag Icon */}
           <button
             type="button"
             onClick={() => {
@@ -286,29 +305,41 @@ export default function Navbar({
             }}
             aria-label="Abrir bolsa de compra"
             title="Mi Bolsa"
-            className="relative min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className={`relative min-h-10 px-2 sm:px-2.5 inline-flex items-center gap-2 rounded-full transition-colors cursor-pointer ${
+              invertedOverHero
+                ? "text-white hover:bg-white/10"
+                : "text-[#14161a] hover:bg-black/5"
+            }`}
           >
-            <ShoppingBag strokeWidth={1.75} className="w-[18px] h-[18px]" />
-            {itemsCount > 0 && (
+            <span className="relative inline-flex items-center justify-center">
+              <ShoppingBag strokeWidth={1.7} className="w-[18px] h-[18px]" />
               <span
                 key={itemsCount}
-                className="store-feedback absolute top-1 right-1 sm:-top-0.5 sm:-right-0.5 inline-flex items-center justify-center text-[9px] font-bold px-1 rounded-full bg-white text-[#0d0e11] min-w-3.5 h-3.5 tabular-nums"
+                className={`store-feedback absolute -top-2 -right-2 inline-flex items-center justify-center text-[10px] font-bold px-1 rounded-full min-w-4 h-4 tabular-nums ${
+                  invertedOverHero
+                    ? "bg-white text-[#14161a]"
+                    : "bg-[#14161a] text-white"
+                }`}
               >
                 {itemsCount}
               </span>
-            )}
+            </span>
+            <span className="hidden sm:inline text-[13px] font-semibold tabular-nums ml-1">
+              {STORE_SETTINGS.currencySymbol}
+              {subtotal.toFixed(2)}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Minimalist Architectural Dark Navigation Drawer */}
+      {/* Mobile Navigation Drawer */}
       <nav
         id="store-mobile-navigation"
         aria-label="Menú de navegación"
         hidden={!isMenuOpen}
-        className="absolute top-[calc(100%+6px)] inset-x-4 sm:right-auto sm:left-12 lg:left-16 xl:left-24 sm:w-80 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-xl border border-white/12 bg-[#14161b]/98 backdrop-blur-xl text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-3"
+        className="md:hidden absolute top-[calc(100%+6px)] inset-x-4 max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#e7eaef] bg-white text-[#14161a] shadow-[0_24px_60px_rgba(15,23,42,0.16)] p-3"
       >
-        <p className="px-3 pt-1 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
+        <p className="px-3 pt-1 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a909c]">
           Navegación
         </p>
         <div className="space-y-0.5">
@@ -318,20 +349,20 @@ export default function Navbar({
               href={href}
               onClick={closeMenu}
               aria-current={active ? "location" : undefined}
-              className={`flex items-center gap-3 min-h-11 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+              className={`flex items-center gap-3 min-h-11 rounded-xl px-3 py-2 text-[13px] transition-colors ${
                 active
-                  ? "bg-white/12 text-white font-semibold"
-                  : "text-white/75 hover:bg-white/8 hover:text-white"
+                  ? "bg-[#f5f6f8] text-[#14161a] font-semibold"
+                  : "text-[#3a404c] hover:bg-[#f5f6f8] hover:text-[#14161a] font-medium"
               }`}
             >
-              <Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0 text-white/55" />
+              <Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 shrink-0 text-[#5b616d]" />
               <span className="flex-1">{label}</span>
-              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-white/35" />
+              <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-[#8a909c]" />
             </Link>
           ))}
         </div>
 
-        <div className="mt-3 border-t border-white/10 pt-3 grid grid-cols-3 gap-2 text-[11px] font-medium text-white/70 sm:hidden">
+        <div className="mt-3 border-t border-[#e7eaef] pt-3 grid grid-cols-3 gap-2 text-[11px] font-semibold text-[#3a404c]">
           {(["facebook", "tiktok", "instagram"] as const).map((network) => (
             <a
               key={network}
@@ -339,7 +370,7 @@ export default function Navbar({
               target="_blank"
               rel="noopener noreferrer"
               onClick={closeMenu}
-              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-white/15 hover:bg-white/10 hover:text-white"
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#e7eaef] hover:bg-[#f5f6f8]"
             >
               <SocialIcon network={network} className="h-3.5 w-3.5 shrink-0" />
               {network === "instagram" ? "Instagram" : network === "tiktok" ? "TikTok" : "Facebook"}
