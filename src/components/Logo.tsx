@@ -20,7 +20,7 @@ export default function Logo({
 }: LogoProps) {
   const textSize =
     size === "sm"
-      ? "text-[22px] sm:text-[26px] md:text-[32px]"
+      ? "text-[24px] sm:text-[28px] md:text-[32px]"
       : size === "lg"
       ? "text-[30px] sm:text-[36px]"
       : "text-[26px] sm:text-[32px]";

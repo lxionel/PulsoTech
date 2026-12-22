@@ -16,16 +16,16 @@ export default function HeroSection() {
   const heroBgUrl = getAssetUrl("/images/banners/hero-ecosystem-studio.webp");
 
   return (
-    <div className="store-motion relative w-full min-h-[196px] sm:min-h-[250px] md:min-h-[540px] lg:min-h-[600px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#0b0e13] text-white flex items-center select-none">
-      {/* Mobile scaled-down studio photograph (stays cleanly below header & right of copy) */}
+    <div className="store-motion relative w-full min-h-[232px] sm:min-h-[285px] md:min-h-[540px] lg:min-h-[600px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#0b0e13] text-white flex items-center select-none">
+      {/* Mobile scaled studio photograph (stays cleanly below header & right of copy) */}
       <div
         role="img"
         aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio"
         className="md:hidden absolute inset-0 bg-no-repeat"
         style={{
           backgroundImage: `url("${heroBgUrl}")`,
-          backgroundSize: "92% auto",
-          backgroundPosition: "118% 82%",
+          backgroundSize: "102% auto",
+          backgroundPosition: "112% 76%",
         }}
       />
 
@@ -56,22 +56,22 @@ export default function HeroSection() {
       />
 
       {/* Aligned Editorial Content Container */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-4 sm:py-7 md:py-16 lg:py-20">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-6 sm:py-8 md:py-16 lg:py-20">
         <div className="store-hero-copy max-w-[56%] sm:max-w-[52%] md:max-w-[490px] flex flex-col items-start text-left">
-          <h1 className="text-[16.5px] sm:text-[23px] md:text-[clamp(1.85rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.028em] leading-[1.1] text-white">
+          <h1 className="text-[19px] sm:text-[25px] md:text-[clamp(1.85rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.028em] leading-[1.08] text-white">
             <span className="block">Todo tu equipo,</span>
             <span className="block">en un solo lugar.</span>
           </h1>
 
-          <div className="mt-3.5 sm:mt-5 md:mt-6">
+          <div className="mt-4 sm:mt-5 md:mt-6">
             <Link
               href="#catalogo"
-              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[29px] sm:h-[34px] md:h-[42px] px-3 sm:px-4 md:px-5 rounded-[4px] md:rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[9.5px] sm:text-[10.5px] md:text-[12px] font-bold uppercase tracking-[0.08em] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)] transition-all duration-200"
+              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[34px] sm:h-[38px] md:h-[42px] px-4 sm:px-4.5 md:px-5 rounded-[5px] md:rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[10.5px] sm:text-[11px] md:text-[12px] font-bold uppercase tracking-[0.09em] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)] transition-all duration-200"
             >
               <span>Ver productos</span>
               <ArrowRight
                 aria-hidden="true"
-                className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-3.5 md:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="w-3 h-3 md:w-3.5 md:h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </Link>
           </div>

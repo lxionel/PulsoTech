@@ -83,7 +83,7 @@ export default function ProductDetailClient({ product: initialProduct }: { produ
   const isOutOfStock = selectedStock <= 0;
   const purchaseQuantity = isOutOfStock ? 0 : Math.min(quantity, selectedStock);
   const purchaseTotal = Math.round(product.price * purchaseQuantity * 100) / 100;
-  const showMobilePurchase = !purchaseActionsVisible && !isImageViewerOpen && !isCartOpen && !isFavoritesOpen && !(isComparisonOpen && selectedProducts.length >= 2);
+  const showMobilePurchase = !isImageViewerOpen && !isCartOpen && !isFavoritesOpen && !(isComparisonOpen && selectedProducts.length >= 2);
 
   React.useEffect(() => {
     const target = purchaseActions.current;
@@ -282,7 +282,7 @@ export default function ProductDetailClient({ product: initialProduct }: { produ
         </aside>
       )}
 
-      <main className="flex-1 max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 py-5 md:py-8 w-full pb-10 sm:pb-14">
+      <main className="flex-1 max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-16 xl:px-24 py-5 md:py-8 w-full pb-24 sm:pb-14">
         <nav aria-label="Ruta del producto" className="flex items-center gap-2 text-xs text-neutral-500 mb-4 sm:mb-6 font-medium overflow-hidden whitespace-nowrap py-1.5">
           <Link
             href="/"
