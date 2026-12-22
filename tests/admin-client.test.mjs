@@ -9,6 +9,7 @@ import { attachCatalogMedia } from "../src/lib/catalog-media.ts";
 import { parseCommerceSettings } from "../src/lib/commerce.ts";
 import { parseOrderTracking } from "../src/lib/order-tracking.ts";
 import { parseCoupons } from "../src/lib/coupon-validation.ts";
+import { parseBrandsSetting } from "../src/lib/brand-media.ts";
 
 const require = createRequire(import.meta.url);
 let user = null;
@@ -69,6 +70,7 @@ new Function("require", "module", "exports", source)((name) => {
   if (name === "./commerce") return { parseCommerceSettings };
   if (name === "./order-tracking") return { parseOrderTracking };
   if (name === "./coupon-validation") return { parseCoupons };
+  if (name === "./brand-media") return { parseBrandsSetting };
   return require(name);
 }, compiledModule, compiledModule.exports);
 const api = compiledModule.exports;

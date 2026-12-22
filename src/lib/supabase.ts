@@ -6,6 +6,7 @@ import { normalizeSalesRecords, type SaleCommand, type SaleCommandResult } from 
 import { attachCatalogMedia, type CatalogMediaManifest } from "./catalog-media";
 import { parseCommerceSettings, type CommerceSettings } from "./commerce";
 import { parseCoupons } from "./coupon-validation";
+import { parseBrandsSetting } from "./brand-media";
 
 const LOCAL_STORAGE_URL_KEY = "pulsotech_supabase_url";
 const LOCAL_STORAGE_KEY_KEY = "pulsotech_supabase_anon_key";
@@ -351,7 +352,7 @@ export async function updateStockInSupabase(id: string, newStock: number, expect
   }
 }
 
-export async function fetchStoreSettingsFromSupabase(): Promise<{ brands?: string[]; categories?: string[]; whatsappNumber?: string; commerce?: CommerceSettings; commerceReady?: boolean } | null> {
+export async function fetchStoreSettingsFromSupabase(): Promise<{ brands?: string[]; brandLogos?: Record<string, string>; categories?: string[]; whatsappNumber?: string; commerce?: CommerceSettings; commerceReady?: boolean } | null> {
   const client = getSupabaseClient();
   if (!client) return null;
 
@@ -363,9 +364,13 @@ export async function fetchStoreSettingsFromSupabase(): Promise<{ brands?: strin
       return null;
     }
 
-    const result: { brands?: string[]; categories?: string[]; whatsappNumber?: string; commerce?: CommerceSettings; commerceReady?: boolean } = {};
+    const result: { brands?: string[]; brandLogos?: Record<string, string>; categories?: string[]; whatsappNumber?: string; commerce?: CommerceSettings; commerceReady?: boolean } = {};
     (data || []).forEach((item: DbStoreSettingRow) => {
-      if (item.key === "brands" && Array.isArray(item.value)) result.brands = item.value as string[];
+      if (item.key === "brands" && Array.isArray(item.value)) {
+        const parsed = parseBrandsSetting(item.value);
+        result.brands = parsed.brands;
+        result.brandLogos = parsed.brandLogos;
+      }
       if (item.key === "categories" && Array.isArray(item.value)) result.categories = item.value as string[];
       if (item.key === "whatsapp_number" && typeof item.value === "string") result.whatsappNumber = item.value;
       if (item.key === "commerce_settings") result.commerce = parseCommerceSettings(item.value);

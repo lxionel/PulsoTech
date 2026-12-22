@@ -23,21 +23,31 @@ import {
   Search,
   SlidersHorizontal,
   ArrowUpDown,
+  ArrowLeft,
   X,
   Filter,
   Check,
 } from "lucide-react";
+import { getBrandLogo } from "@/lib/brand-media";
 
 interface ProductCatalogProps {
   externalSelectedCategory?: string;
   onCategoryChange?: (category: string) => void;
+  externalSearchQuery?: string;
+  onSearchQueryChange?: (query: string) => void;
+  alwaysShowSidebar?: boolean;
+  onBack?: () => void;
 }
 
 export default function ProductCatalog({
   externalSelectedCategory,
   onCategoryChange,
+  externalSearchQuery,
+  onSearchQueryChange,
+  alwaysShowSidebar = false,
+  onBack,
 }: ProductCatalogProps = {}) {
-  const { products, brands, categories, isLoading } = useProducts();
+  const { products, brands, brandLogos, categories, isLoading } = useProducts();
   const [internalCategory, setInternalCategory] = useState("todos");
   const selectedCategory = externalSelectedCategory ?? internalCategory;
   const setSelectedCategory = (category: string) => {
@@ -49,10 +59,26 @@ export default function ProductCatalog({
   const [selectedBrand, setSelectedBrand] = useState<string>("todas");
   const [priceRange, setPriceRange] = useState<"all" | "under50" | "50to100" | "over100" | "custom">("all");
   const [customMaxPrice, setCustomMaxPrice] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const baseSearchQuery = externalSearchQuery ?? "";
+  const [searchDraft, setSearchDraft] = useState<{ base: string; value: string } | null>(null);
+  const searchQuery = searchDraft && searchDraft.base === baseSearchQuery ? searchDraft.value : baseSearchQuery;
+  const setSearchQuery = (value: string) => {
+    setSearchDraft({ base: baseSearchQuery, value });
+    onSearchQueryChange?.(value);
+  };
   const [searchFocused, setSearchFocused] = useState(false);
   const searchBox = useRef<HTMLDivElement>(null);
-  const compactFilters = products.length < 9;
+
+  useEffect(() => {
+    const handleHeaderSearch = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      const next = typeof customEvent.detail === "string" ? customEvent.detail : "";
+      setSearchDraft({ base: baseSearchQuery, value: next });
+    };
+    window.addEventListener("pulsotech:search", handleHeaderSearch);
+    return () => window.removeEventListener("pulsotech:search", handleHeaderSearch);
+  }, [baseSearchQuery]);
+  const compactFilters = alwaysShowSidebar ? false : products.length < 9;
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">("featured");
   const [showOutOfStock, setShowOutOfStock] = useState(false);
   const [onlyNew, setOnlyNew] = useState(false);
@@ -81,7 +107,10 @@ export default function ProductCatalog({
     );
   }, [availableProducts, selectedCategory]);
 
-  const showAudioFilters = isAudioCategory(selectedCategory);
+  const showAudioFilters =
+    isAudioCategory(selectedCategory) ||
+    isAudioCategory(searchQuery) ||
+    /audifon|audífon|earbud|buds|auricular|headphone/i.test(searchQuery);
   const hasAudioFilters = showAudioFilters && Object.values(audioFilters).some((value) => value !== "all");
 
   const allCategories = useMemo(() => {
@@ -99,19 +128,29 @@ export default function ProductCatalog({
     return Array.from(categoryNames.values());
   }, [availableProducts, categories]);
 
-  // Lista dinámica de marcas con productos en stock
+  // Lista dinámica de marcas con productos en stock (filtradas por categoría y búsqueda actual para la barra superior)
+  const searchScopedProducts = useMemo(() => {
+    if (!searchQuery.trim()) return baseProducts;
+    return baseProducts.filter((product) => matchesCatalogSearch(product, searchQuery));
+  }, [baseProducts, searchQuery]);
+
   const allBrands = useMemo(() => {
     const map = new Map<string, string>();
-    baseProducts.forEach((p) => {
+    searchScopedProducts.forEach((p) => {
       if (p.brand && p.brand.trim()) map.set(p.brand.trim().toLowerCase(), p.brand.trim());
     });
+    if (map.size === 0) {
+      baseProducts.forEach((p) => {
+        if (p.brand && p.brand.trim()) map.set(p.brand.trim().toLowerCase(), p.brand.trim());
+      });
+    }
     if (map.size === 0) {
       (brands || []).forEach((b) => {
         if (b && b.trim()) map.set(b.trim().toLowerCase(), b.trim());
       });
     }
     return Array.from(map.values());
-  }, [brands, baseProducts]);
+  }, [brands, baseProducts, searchScopedProducts]);
 
   useBodyScrollLock(isMobileFiltersOpen);
 
@@ -233,9 +272,89 @@ export default function ProductCatalog({
     : "Catálogo de Productos";
 
   return (
-    <section id="catalogo" className="w-full bg-white py-10 sm:py-16">
+    <section id="catalogo" className={`w-full ${alwaysShowSidebar ? "bg-[#fbfbfd] py-5 sm:py-8" : "bg-white py-10 sm:py-16"}`}>
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 lg:pr-24">
-      {/* Catalog Title Header */}
+      {alwaysShowSidebar ? (
+        /* Dedicated Catalog/Search Top: Left Back Arrow + Brand Logos & Names Strip */
+        <div className="mb-6 sm:mb-7 pb-5 border-b border-[#e7eaef]">
+          <div className="flex items-center gap-4 sm:gap-6">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Volver"
+                className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#e3e6ec] bg-white text-[#14161a] hover:bg-[#14161a] hover:text-white hover:border-[#14161a] shadow-2xs transition-colors cursor-pointer"
+                title="Volver"
+              >
+                <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+              </button>
+            )}
+
+            {/* Horizontal Brand Logos & Names Showcase */}
+            <div
+              aria-label="Marcas disponibles"
+              className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-0.5 flex-1 min-w-0"
+            >
+              {allBrands.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedBrand("todas")}
+                  className={`shrink-0 min-w-[84px] sm:min-w-[96px] px-3.5 py-2.5 rounded-2xl border bg-white flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    selectedBrand === "todas"
+                      ? "border-[#14161a] ring-1 ring-[#14161a] shadow-xs"
+                      : "border-[#e7eaef] hover:border-[#c6cdd8]"
+                  }`}
+                >
+                  <div className="h-9 flex items-center justify-center">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#14161a]">
+                      Todas
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#5b616d] leading-none">
+                    {searchScopedProducts.length} {searchScopedProducts.length === 1 ? "equipo" : "equipos"}
+                  </span>
+                </button>
+              )}
+
+              {allBrands.map((brandName) => {
+                const logoSrc = getBrandLogo(brandLogos, brandName);
+                const isSelected = selectedBrand.toLowerCase() === brandName.toLowerCase();
+                return (
+                  <button
+                    key={brandName}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedBrand(isSelected ? "todas" : brandName.toLowerCase())}
+                    className={`shrink-0 min-w-[96px] sm:min-w-[112px] px-3.5 py-2.5 rounded-2xl border bg-white flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      isSelected
+                        ? "border-[#14161a] ring-1 ring-[#14161a] shadow-xs"
+                        : "border-[#e7eaef] hover:border-[#c6cdd8]"
+                    }`}
+                  >
+                    <div className="h-9 w-full flex items-center justify-center">
+                      {logoSrc ? (
+                        <img
+                          src={getAssetUrl(logoSrc)}
+                          alt={brandName}
+                          className="max-h-8 max-w-[84px] object-contain"
+                        />
+                      ) : (
+                        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#f4f5f7] text-[12px] font-extrabold tracking-tight text-[#14161a] uppercase">
+                          {brandName}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#3a404c] truncate max-w-[96px] leading-none">
+                      {brandName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : (
+      /* Home Catalog Title Header */
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-[#e7eaef]">
         <div className="space-y-1.5 text-left">
           <h2 className="text-2xl sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#14161a]">
@@ -246,8 +365,8 @@ export default function ProductCatalog({
           </p>
         </div>
 
-        {/* Search Input */}
-        <div ref={searchBox} className="relative w-full md:w-76 shrink-0" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false); }}>
+        {/* Search Input (mobile only — desktop uses the header search bar) */}
+        <div ref={searchBox} className="md:hidden relative w-full shrink-0" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false); }}>
           <Search className="w-4 h-4 text-[#8a909c] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -276,6 +395,7 @@ export default function ProductCatalog({
           </nav>}
         </div>
       </div>
+      )}
 
       {/* Main Two-Column E-Commerce Layout: Vertical Filters (Left) + Grid (Right) */}
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
@@ -530,6 +650,17 @@ export default function ProductCatalog({
             {hasActiveFilters && (
               <div className="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-neutral-100 text-xs">
                 <span className="text-neutral-400 text-[11px] font-medium">Activos:</span>
+                {searchQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label={`Quitar búsqueda: ${searchQuery.trim()}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#14161a] text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    Búsqueda: &ldquo;{searchQuery.trim()}&rdquo;
+                    <X aria-hidden="true" className="w-3 h-3" />
+                  </button>
+                )}
                 {selectedCategory !== "todos" && (
                   <button
                     type="button"
@@ -610,7 +741,7 @@ export default function ProductCatalog({
           {isLoading && products.length === 0 ? (
             <div role="status" className="py-16 text-center text-sm text-neutral-500">Cargando productos...</div>
           ) : sortedProducts.length > 0 ? (
-            <div className={`grid grid-cols-2 ${compactFilters ? "lg:grid-cols-3 xl:grid-cols-4" : "xl:grid-cols-3"} gap-3 sm:gap-5`}>
+            <div className={`grid grid-cols-2 ${compactFilters ? "lg:grid-cols-3 xl:grid-cols-4" : "md:grid-cols-3"} gap-3 sm:gap-5`}>
               {sortedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

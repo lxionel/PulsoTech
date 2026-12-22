@@ -34,6 +34,21 @@ body {
   mask-image: linear-gradient(90deg, transparent 0, #000 32%, #000 94%, transparent 100%);
 }
 
+.store-hero-light-feather {
+  -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 62%, transparent 98%);
+}
+
+.store-hero-pearl-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 96%, transparent 100%);
+}
+
+.store-hero-pearl-mobile-mask {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
+}
+
 /* Right-edge vertical circular social rail */
 .store-social-rail::before,
 .store-social-rail::after {

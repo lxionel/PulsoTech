@@ -28,7 +28,8 @@ import { commerceSpecs, productCommerce, isStorefrontProduct, type ProductCommer
 import { colorImages, withColorImages, uniqueImages } from "@/lib/product-media";
 import { isAudioCategory } from "@/lib/categories";
 import { parsePlaybackHours } from "@/lib/audio-filters";
-import { csvCell, validateProductContent } from "@/lib/content-security";
+import { csvCell, validateImageFile, validateProductContent } from "@/lib/content-security";
+import { compressBrandLogoFile, getBrandLogo } from "@/lib/brand-media";
 import {
   Package,
   DollarSign,
@@ -194,9 +195,11 @@ function AdminWorkspace() {
     updateStock,
     applyConfirmedStock,
     brands,
+    brandLogos,
     addBrand,
     updateBrand,
     deleteBrand,
+    setBrandLogo,
     categories,
     addCategory,
     updateCategory,
@@ -890,6 +893,37 @@ function AdminWorkspace() {
     setSuccessNotice(`Marca "${val}" agregada exitosamente.`);
     setNewBrandInput("");
     setTimeout(() => setSuccessNotice(""), 3500);
+  };
+
+  const [uploadingBrandLogo, setUploadingBrandLogo] = useState<string | null>(null);
+
+  const handleBrandLogoUpload = async (brandName: string, event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploadingBrandLogo(brandName);
+    try {
+      await validateImageFile(file);
+      const dataUrl = await compressBrandLogoFile(file, 240);
+      if (!await runAdminAction(() => setBrandLogo(brandName, dataUrl))) return;
+      setSuccessNotice(`Logo de "${brandName}" actualizado.`);
+      setTimeout(() => setSuccessNotice(""), 3500);
+    } catch (failure) {
+      setAdminError(failure instanceof Error ? failure.message : "No se pudo cargar el logo de la marca.");
+    } finally {
+      setUploadingBrandLogo(null);
+    }
+  };
+
+  const handleBrandLogoRemove = async (brandName: string) => {
+    setUploadingBrandLogo(brandName);
+    try {
+      if (!await runAdminAction(() => setBrandLogo(brandName, null))) return;
+      setSuccessNotice(`Logo de "${brandName}" eliminado.`);
+      setTimeout(() => setSuccessNotice(""), 3500);
+    } finally {
+      setUploadingBrandLogo(null);
+    }
   };
 
   const handleAddCategorySubmit = async (e: React.FormEvent) => {
@@ -3477,6 +3511,8 @@ function AdminWorkspace() {
                         const stockSum = brandProducts.reduce((sum, p) => sum + (p.stockCount || 0), 0);
                         const isExpanded = expandedBrands.includes(b);
                         const isEditing = editingBrandName?.original === b;
+                        const brandLogo = getBrandLogo(brandLogos, b);
+                        const isUploadingThisLogo = uploadingBrandLogo === b;
 
                         return (
                           <div
@@ -3484,8 +3520,21 @@ function AdminWorkspace() {
                             className="p-3 rounded-xl border border-neutral-200/90 bg-neutral-50/50 hover:bg-white transition-all space-y-2 shadow-2xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              {/* Izquierda: Nombre o Input de Edición */}
+                              {/* Izquierda: Logo + Nombre o Input de Edición */}
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div className="w-10 h-10 rounded-lg border border-neutral-200 bg-white flex items-center justify-center overflow-hidden shrink-0 p-1">
+                                  {brandLogo ? (
+                                    <img
+                                      src={getAssetUrl(brandLogo)}
+                                      alt={`Logo de ${b}`}
+                                      className="max-w-full max-h-full object-contain"
+                                    />
+                                  ) : (
+                                    <span className="text-[10px] font-black uppercase text-neutral-400 tracking-tight">
+                                      {b.slice(0, 3)}
+                                    </span>
+                                  )}
+                                </div>
                                 <span
                                   className={`w-2 h-2 rounded-full shrink-0 ${
                                     count > 0 ? "bg-emerald-500" : "bg-neutral-300"
@@ -3553,6 +3602,37 @@ function AdminWorkspace() {
                               {/* Derecha: Botones de Acción */}
                               {!isEditing && (
                                 <div className="flex items-center gap-1 shrink-0">
+                                  <label
+                                    className={`px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 transition-colors ${
+                                      isUploadingThisLogo ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                                    }`}
+                                    title={brandLogo ? "Cambiar logo de marca" : "Subir logo de marca"}
+                                  >
+                                    <ImageIcon className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">
+                                      {isUploadingThisLogo ? "Subiendo…" : brandLogo ? "Cambiar logo" : "Logo"}
+                                    </span>
+                                    <input
+                                      type="file"
+                                      accept="image/png,image/webp,image/jpeg,image/gif"
+                                      disabled={isUploadingThisLogo}
+                                      onChange={(event) => void handleBrandLogoUpload(b, event)}
+                                      className="sr-only"
+                                    />
+                                  </label>
+
+                                  {brandLogo && (
+                                    <button
+                                      type="button"
+                                      disabled={isUploadingThisLogo}
+                                      onClick={() => void handleBrandLogoRemove(b)}
+                                      className="p-1.5 rounded-lg text-neutral-400 hover:text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer disabled:opacity-40"
+                                      title="Quitar logo de marca"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+
                                   {count > 0 && (
                                     <button
                                       type="button"
@@ -5471,7 +5551,7 @@ function AdminWorkspace() {
                               inputMode="numeric"
                               value={cleanPhoneDisplay}
                               onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 9))}
-                              placeholder="902377567"
+                              placeholder="902329200"
                               className="flex-1 px-3.5 py-2 rounded-xl bg-neutral-50 border border-neutral-300 text-xs font-mono font-bold text-neutral-950 focus:outline-none focus:bg-white focus:border-neutral-900"
                             />
                           </div>

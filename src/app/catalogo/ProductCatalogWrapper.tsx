@@ -2,50 +2,51 @@
 
 import React from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import CategoryNavShowcase from "@/components/CategoryNavShowcase";
 import ProductCatalog from "@/components/ProductCatalog";
-import AudioBannerSlider from "@/components/AudioBannerSlider";
-import HeroSection from "@/components/HeroSection";
 import Navbar from "@/components/Navbar";
-import { isAudioCategory } from "@/lib/categories";
 
 export default function ProductCatalogWrapper() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const categoria = searchParams.get("categoria") || "todos";
+  const query = (searchParams.get("q") || "").trim();
 
-  const showAudioBanner = isAudioCategory(categoria);
-
-  const handleCategoryChange = (newCategory: string) => {
-    router.push(`/catalogo/?categoria=${encodeURIComponent(newCategory)}#catalogo`);
+  const buildCatalogUrl = (nextCategory: string, nextQuery: string) => {
+    const params = new URLSearchParams();
+    if (nextCategory && nextCategory !== "todos") params.set("categoria", nextCategory);
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    const qs = params.toString();
+    return qs ? `/catalogo/?${qs}` : "/catalogo/";
   };
 
-  const handleSectionChange = (newCat: string) => {
-    if (newCat === categoria) {
-      document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
+  const handleCategoryChange = (newCategory: string) => {
+    router.push(buildCatalogUrl(newCategory, ""));
+  };
+
+  const handleSearchQueryChange = (newQuery: string) => {
+    router.replace(buildCatalogUrl(categoria, newQuery));
+  };
+
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
     }
-    router.push(`/catalogo/?categoria=${encodeURIComponent(newCat)}#seccion-categoria`);
   };
 
   return (
-    <div className="w-full flex flex-col bg-[#fbfbfd] text-[#111113]">
-      <Navbar currentCategory={categoria} />
-
-      <section id="seccion-categoria" className="relative w-full bg-[#f5f5f5] overflow-hidden">
-        {showAudioBanner ? <AudioBannerSlider /> : <HeroSection />}
-      </section>
-
-      <CategoryNavShowcase
-        activeCategory={categoria}
-        onSelectCategory={handleSectionChange}
-        compact
-      />
+    <div id="seccion-categoria" className="w-full flex flex-col bg-[#fbfbfd] text-[#111113]">
+      <Navbar currentCategory={categoria} initialSearchQuery={query} />
 
       <div className="w-full">
         <ProductCatalog
           externalSelectedCategory={categoria}
           onCategoryChange={handleCategoryChange}
+          externalSearchQuery={query}
+          onSearchQueryChange={handleSearchQueryChange}
+          alwaysShowSidebar
+          onBack={handleBack}
         />
       </div>
     </div>

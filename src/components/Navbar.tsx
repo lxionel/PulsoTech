@@ -4,6 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useProducts } from "@/context/ProductsContext";
+import { searchSuggestions } from "@/lib/catalog-discovery";
+import { productHref } from "@/lib/catalog-links";
+import { getAssetUrl } from "@/utils/paths";
 import {
   ShoppingBag,
   Heart,
@@ -12,8 +16,6 @@ import {
   Home,
   LayoutGrid,
   Headphones,
-  Layers,
-  ShieldCheck,
   PackageSearch,
   ChevronRight,
 } from "lucide-react";
@@ -25,33 +27,74 @@ import { isAudioCategory } from "@/lib/categories";
 interface NavbarProps {
   currentCategory?: string;
   isTransparent?: boolean;
+  initialSearchQuery?: string;
 }
 
 export default function Navbar({
   currentCategory,
   isTransparent = false,
+  initialSearchQuery = "",
 }: NavbarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
   const overlaysHero = isTransparent && isHome;
   const { itemsCount, subtotal, setIsCartOpen, favoritesCount } = useCart();
+  const { products } = useProducts();
 
   const [isScrolled, setIsScrolled] = React.useState(false);
-  const [isDarkHero, setIsDarkHero] = React.useState(false);
+  const [isDarkHero, setIsDarkHero] = React.useState(true);
   const [isCatalogVisible, setIsCatalogVisible] = React.useState(false);
-  const [isCategoriesVisible, setIsCategoriesVisible] = React.useState(false);
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = React.useState(false);
+  const [searchDraft, setSearchDraft] = React.useState<{ base: string; value: string } | null>(null);
+  const searchQuery = searchDraft && searchDraft.base === initialSearchQuery ? searchDraft.value : initialSearchQuery;
+  const setSearchQuery = (value: string) => setSearchDraft({ base: initialSearchQuery, value });
+  const [searchFocused, setSearchFocused] = React.useState(false);
   const headerRef = React.useRef<HTMLElement>(null);
+  const desktopSearchRef = React.useRef<HTMLDivElement>(null);
+  const mobileSearchInputRef = React.useRef<HTMLInputElement>(null);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
 
-  const isStartActive = isHome && !isCatalogVisible && !isCategoriesVisible;
-  const isCategoriesActive = isHome && isCategoriesVisible && !isCatalogVisible;
+  const isStartActive = isHome && !isCatalogVisible;
   const isCatalogActive =
     (isHome && isCatalogVisible) ||
     pathname.startsWith("/catalogo") ||
     pathname.startsWith("/producto");
   const isAudioActive = !isHome && isAudioCategory(currentCategory || "");
+
+  const suggestions = React.useMemo(
+    () => (searchQuery.trim() ? searchSuggestions(products, searchQuery) : []),
+    [products, searchQuery]
+  );
+
+  const emitCatalogSearch = React.useCallback((value: string) => {
+    window.dispatchEvent(new CustomEvent("pulsotech:search", { detail: value }));
+  }, []);
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setSearchFocused(true);
+    emitCatalogSearch(value);
+  };
+
+  const handleSearchSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    setSearchFocused(false);
+    setIsMobileSearchOpen(false);
+    emitCatalogSearch(trimmed);
+    if (trimmed) {
+      router.push(`/catalogo/?q=${encodeURIComponent(trimmed)}`);
+    } else if (pathname.startsWith("/catalogo")) {
+      router.push("/catalogo/");
+    } else if (isHome) {
+      const catalog = document.getElementById("catalogo");
+      if (catalog) catalog.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push("/catalogo/");
+    }
+  };
 
   const closeMenu = () => {
     setIsMenuOpen(false);
@@ -59,16 +102,20 @@ export default function Navbar({
   };
 
   React.useEffect(() => {
-    if (!isMenuOpen) return;
+    if (!isMenuOpen && !isMobileSearchOpen) return;
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsMenuOpen(false);
-        menuButtonRef.current?.focus();
+        if (isMenuOpen) {
+          setIsMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
+        setIsMobileSearchOpen(false);
       }
     };
     const handleOutsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
         setIsMenuOpen(false);
+        setIsMobileSearchOpen(false);
       }
     };
     document.addEventListener("keydown", handleKey);
@@ -77,7 +124,7 @@ export default function Navbar({
       document.removeEventListener("keydown", handleKey);
       document.removeEventListener("pointerdown", handleOutsideClick);
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, isMobileSearchOpen]);
 
   React.useEffect(() => {
     const syncHeroTheme = () => {
@@ -99,9 +146,7 @@ export default function Navbar({
     const updateState = () => {
       setIsScrolled(window.scrollY > 24);
       const catalog = document.getElementById("catalogo");
-      const categories = document.getElementById("categorias");
       setIsCatalogVisible(Boolean(catalog && catalog.getBoundingClientRect().top <= 120));
-      setIsCategoriesVisible(Boolean(categories && categories.getBoundingClientRect().top <= 140));
     };
 
     const initFrame = window.requestAnimationFrame(updateState);
@@ -123,33 +168,29 @@ export default function Navbar({
     };
   }, [pathname]);
 
-  const handleSearchClick = () => {
+  const handleMobileSearchToggle = () => {
     setIsMenuOpen(false);
-    const input = document.querySelector<HTMLInputElement>('input[aria-label="Buscar productos"]');
-    if (input) {
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(() => input.focus(), 350);
-    } else {
-      router.push("/#catalogo");
-    }
+    setIsMobileSearchOpen((previous) => {
+      const next = !previous;
+      if (next) {
+        window.setTimeout(() => mobileSearchInputRef.current?.focus(), 60);
+      }
+      return next;
+    });
   };
 
-  const invertedOverHero = overlaysHero && !isScrolled && !isMenuOpen && isDarkHero;
+  const invertedOverHero = overlaysHero && !isScrolled && !isMenuOpen && !isMobileSearchOpen && isDarkHero;
 
   const desktopLinks = [
     { label: "Tienda", href: "/#catalogo", active: isCatalogActive || isStartActive },
-    { label: "Categorías", href: "/#categorias", active: isCategoriesActive },
-    { label: "Garantía", href: "/garantia-y-entregas/", active: pathname.startsWith("/garantia-y-entregas") },
     { label: "Consultar pedido", href: "/pedido/", active: pathname.startsWith("/pedido") },
   ];
 
   const menuLinks = [
     { label: "Inicio", href: "/#inicio", icon: Home, active: isStartActive },
-    { label: "Categorías", href: "/#categorias", icon: Layers, active: isCategoriesActive },
     { label: "Catálogo completo", href: "/#catalogo", icon: LayoutGrid, active: isCatalogActive && !isAudioActive },
     { label: "Audífonos", href: "/catalogo/?categoria=aud%C3%ADfonos#seccion-categoria", icon: Headphones, active: isAudioActive },
     { label: "Consultar mi pedido", href: "/pedido/", icon: PackageSearch, active: pathname.startsWith("/pedido") },
-    { label: "Garantía y entregas", href: "/garantia-y-entregas/", icon: ShieldCheck, active: pathname.startsWith("/garantia-y-entregas") },
   ];
 
   return (
@@ -163,7 +204,7 @@ export default function Navbar({
       className={`store-motion w-full transition-[background-color,border-color,box-shadow,color] duration-250 z-50 ${
         overlaysHero
           ? `fixed top-0 left-0 right-0 ${
-              isScrolled || isMenuOpen
+              isScrolled || isMenuOpen || isMobileSearchOpen
                 ? "bg-white text-[#14161a] border-b border-[#e7eaef] shadow-[0_2px_14px_rgba(15,23,42,0.05)]"
                 : invertedOverHero
                 ? "bg-transparent text-white border-b border-transparent"
@@ -245,14 +286,108 @@ export default function Navbar({
           </nav>
         </div>
 
-        {/* Right: Clean Utility Cluster (Search + Favorites + Bag with Subtotal) */}
+        {/* Center-Right: Desktop Search Bar */}
+        <div
+          ref={desktopSearchRef}
+          className="hidden md:block relative flex-1 max-w-[340px] lg:max-w-[400px] mx-4 lg:mx-6"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false);
+          }}
+        >
+          <form onSubmit={handleSearchSubmit} role="search" className="relative">
+            <Search
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                invertedOverHero ? "text-white/60" : "text-[#8a909c]"
+              }`}
+            />
+            <input
+              type="text"
+              aria-label="Buscar productos"
+              placeholder="Buscar productos, modelos o marcas..."
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setSearchFocused(false);
+                if (event.key === "ArrowDown" && suggestions.length) {
+                  event.preventDefault();
+                  desktopSearchRef.current?.querySelector<HTMLAnchorElement>("nav a")?.focus();
+                }
+              }}
+              className={`w-full h-9 pl-10 pr-8 rounded-full text-[13px] font-medium transition-all focus:outline-none ${
+                invertedOverHero
+                  ? "bg-white/[0.09] border border-white/15 text-white placeholder-white/55 focus:bg-white/[0.14] focus:border-white/35"
+                  : "bg-[#f4f5f7] border border-[#e3e6ec] text-[#14161a] placeholder-[#7c8391] focus:bg-white focus:border-[#14161a]"
+              }`}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                aria-label="Limpiar búsqueda"
+                className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full transition-colors cursor-pointer ${
+                  invertedOverHero ? "text-white/60 hover:text-white" : "text-[#8a909c] hover:text-[#14161a]"
+                }`}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </form>
+
+          {searchFocused && searchQuery.trim() && (
+            <nav
+              aria-label="Resultados rápidos"
+              className="absolute top-full left-0 right-0 mt-2 z-50 rounded-xl border border-[#e7eaef] bg-white text-[#14161a] shadow-[0_20px_50px_rgba(15,23,42,0.18)] overflow-hidden"
+            >
+              {suggestions.length > 0 ? (
+                suggestions.map((product) => (
+                  <Link
+                    key={product.id}
+                    href={productHref(product)}
+                    onClick={() => setSearchFocused(false)}
+                    className="flex items-center gap-3 p-3 hover:bg-[#f5f6f8] focus:bg-[#f0f2f5] transition-colors"
+                  >
+                    <img
+                      src={getAssetUrl(product.colors?.[0]?.image || product.images?.[0] || "/placeholder-earbuds.svg")}
+                      alt=""
+                      className="w-10 h-10 shrink-0 object-contain rounded-md bg-[#f6f7f9] p-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12.5px] font-semibold text-[#14161a] truncate">{product.name}</p>
+                      <p className="text-[11.5px] font-medium text-[#5b616d] mt-0.5 tabular-nums">
+                        {STORE_SETTINGS.currencySymbol}{product.price.toFixed(2)}
+                      </p>
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <p className="px-4 py-3 text-xs text-[#6f7582]">
+                  Sin coincidencias directas para &ldquo;{searchQuery.trim()}&rdquo;
+                </p>
+              )}
+              <Link
+                href={`/catalogo/?q=${encodeURIComponent(searchQuery.trim())}`}
+                onClick={() => setSearchFocused(false)}
+                className="flex items-center justify-between px-4 py-2.5 border-t border-[#eceff4] bg-[#f8f9fb] hover:bg-[#f0f2f6] text-xs font-semibold text-[#14161a] transition-colors"
+              >
+                <span className="truncate">Ver todos los resultados para &ldquo;{searchQuery.trim()}&rdquo;</span>
+                <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-[#5b616d]" />
+              </Link>
+            </nav>
+          )}
+        </div>
+
+        {/* Right: Clean Utility Cluster (Mobile Search Toggle + Favorites + Bag with Subtotal) */}
         <div className="flex items-center gap-0.5 sm:gap-2 md:gap-3.5 shrink-0">
           <button
             type="button"
-            onClick={handleSearchClick}
+            onClick={handleMobileSearchToggle}
             aria-label="Buscar productos"
+            aria-expanded={isMobileSearchOpen}
             title="Buscar"
-            className={`hidden sm:inline-flex min-h-9 min-w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
+            className={`md:hidden inline-flex min-h-10 min-w-10 items-center justify-center rounded-full transition-colors cursor-pointer ${
               invertedOverHero
                 ? "text-white/90 hover:text-white hover:bg-white/10"
                 : "text-[#14161a] hover:bg-black/5"
@@ -329,6 +464,72 @@ export default function Navbar({
           </button>
         </div>
       </div>
+
+      {/* Mobile Expandable Search Panel */}
+      {isMobileSearchOpen && (
+        <div className="md:hidden border-t border-[#e7eaef] bg-white px-4 py-2.5 shadow-[0_14px_30px_rgba(15,23,42,0.08)]">
+          <form onSubmit={handleSearchSubmit} role="search" className="relative">
+            <Search aria-hidden="true" className="w-4 h-4 text-[#8a909c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              ref={mobileSearchInputRef}
+              type="text"
+              aria-label="Buscar productos móvil"
+              placeholder="Buscar modelo o marca..."
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              className="w-full h-10 pl-10 pr-9 rounded-full bg-[#f5f6f8] border border-[#e7eaef] text-sm font-medium text-[#14161a] placeholder-[#8a909c] focus:outline-none focus:bg-white focus:border-[#14161a]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a909c] hover:text-[#14161a]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </form>
+          {searchQuery.trim() && (
+            <div className="mt-2 rounded-xl border border-[#e7eaef] bg-white overflow-hidden">
+              {suggestions.length > 0 ? (
+                suggestions.map((product) => (
+                  <Link
+                    key={product.id}
+                    href={productHref(product)}
+                    onClick={() => setIsMobileSearchOpen(false)}
+                    className="flex items-center gap-3 p-2.5 hover:bg-[#f5f6f8]"
+                  >
+                    <img
+                      src={getAssetUrl(product.colors?.[0]?.image || product.images?.[0] || "/placeholder-earbuds.svg")}
+                      alt=""
+                      className="w-9 h-9 shrink-0 object-contain rounded bg-[#f6f7f9] p-0.5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-[#14161a] truncate">{product.name}</p>
+                      <p className="text-[11px] text-[#5b616d] tabular-nums">
+                        {STORE_SETTINGS.currencySymbol}{product.price.toFixed(2)}
+                      </p>
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <p className="px-3 py-2.5 text-xs text-[#6f7582]">
+                  Sin coincidencias directas para &ldquo;{searchQuery.trim()}&rdquo;
+                </p>
+              )}
+              <Link
+                href={`/catalogo/?q=${encodeURIComponent(searchQuery.trim())}`}
+                onClick={() => setIsMobileSearchOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 border-t border-[#eceff4] bg-[#f8f9fb] hover:bg-[#f0f2f6] text-xs font-semibold text-[#14161a]"
+              >
+                <span className="truncate">Ver todos los resultados para &ldquo;{searchQuery.trim()}&rdquo;</span>
+                <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-[#5b616d]" />
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Mobile Navigation Drawer */}
       <nav

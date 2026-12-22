@@ -4,7 +4,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { usePathname } from "next/navigation";
 import { Product } from "@/types";
 import { createMutationQueue, confirmMutation, createReadGuard } from "@/lib/confirmed-mutation";
-import { validateProductContent } from "@/lib/content-security";
+import { validateProductContent, isSafeImageSource } from "@/lib/content-security";
+import { normalizeBrandKey, parseBrandsSetting, serializeBrandsSetting } from "@/lib/brand-media";
 import { hasColorStock } from "@/lib/variant-stock";
 import type { SaleCommandSuccess } from "@/lib/private-sales";
 import { productForCache } from "@/lib/browser-cache";
@@ -34,9 +35,11 @@ interface ProductsContextType {
   applyConfirmedStock: (stock: NonNullable<SaleCommandSuccess["stock"]>) => void;
   exportProductsJson: () => string;
   brands: string[];
+  brandLogos: Record<string, string>;
   addBrand: (brand: string) => Promise<void>;
   updateBrand: (oldBrand: string, newBrand: string) => Promise<void>;
   deleteBrand: (brand: string) => Promise<void>;
+  setBrandLogo: (brand: string, logo: string | null) => Promise<void>;
   categories: string[];
   addCategory: (category: string) => Promise<void>;
   updateCategory: (oldCategory: string, newCategory: string) => Promise<void>;
@@ -56,23 +59,38 @@ const DATA_VERSION_KEY = "pulsotech_catalog_data_version";
 const CURRENT_DATA_VERSION = "2026_09_29_v2_clean";
 
 const BRANDS_STORAGE_KEY = "pulsotech_custom_brands";
+const BRAND_LOGOS_STORAGE_KEY = "pulsotech_custom_brand_logos";
 const CATEGORIES_STORAGE_KEY = "pulsotech_custom_categories";
 const DEFAULT_BRANDS = ["Xiaomi", "Redmi", "Soundcore", "Haylou", "Sony"];
 const DEFAULT_CATEGORIES = ["Audífonos Inalámbricos", "Smartwatches", "Cargadores Portátiles", "Periféricos PC", "Accesorios"];
 
-function getInitialBrands(): string[] {
+function getInitialBrandsState(): { brands: string[]; brandLogos: Record<string, string> } {
+  let brands = DEFAULT_BRANDS;
+  let brandLogos: Record<string, string> = {};
   if (typeof window !== "undefined") {
     try {
       const stored = localStorage.getItem(BRANDS_STORAGE_KEY);
       if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) return parsed;
+        const parsed = parseBrandsSetting(JSON.parse(stored));
+        if (parsed.brands.length) brands = parsed.brands;
+        brandLogos = { ...parsed.brandLogos };
+      }
+      const storedLogos = localStorage.getItem(BRAND_LOGOS_STORAGE_KEY);
+      if (storedLogos) {
+        const parsedLogos: unknown = JSON.parse(storedLogos);
+        if (parsedLogos && typeof parsedLogos === "object" && !Array.isArray(parsedLogos)) {
+          for (const [key, val] of Object.entries(parsedLogos as Record<string, unknown>)) {
+            if (typeof val === "string" && isSafeImageSource(val)) {
+              brandLogos[normalizeBrandKey(key)] = val;
+            }
+          }
+        }
       }
     } catch (e) {
       console.error(e);
     }
   }
-  return DEFAULT_BRANDS;
+  return { brands, brandLogos };
 }
 
 function getInitialCategories(): string[] {
@@ -112,6 +130,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   // The server and the first client render must match. Restore saved data after mount.
   const [products, setProductsState] = useState<Product[]>(PRODUCTS);
   const [brands, setBrandsState] = useState<string[]>(DEFAULT_BRANDS);
+  const [brandLogos, setBrandLogosState] = useState<Record<string, string>>({});
   const [categories, setCategoriesState] = useState<string[]>(DEFAULT_CATEGORIES);
   const [isLoading, setIsLoading] = useState(true);
   const [commerceSettings, setCommerceSettings] = useState<CommerceSettings>(DEFAULT_COMMERCE_SETTINGS);
@@ -120,10 +139,11 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   const [cloudReads] = useState(() => createReadGuard());
   const activeCloudRead = useRef<object | null>(null);
 
-  const state = useRef({ products, brands, categories });
+  const state = useRef({ products, brands, brandLogos, categories });
   const [enqueue] = useState(() => createMutationQueue());
   const setProducts = useCallback((next: Product[]) => { state.current.products = next; setProductsState(next); }, []);
   const setBrands = useCallback((next: string[]) => { state.current.brands = next; setBrandsState(next); }, []);
+  const setBrandLogos = useCallback((next: Record<string, string>) => { state.current.brandLogos = next; setBrandLogosState(next); }, []);
   const setCategories = useCallback((next: string[]) => { state.current.categories = next; setCategoriesState(next); }, []);
 
   // Estado de Supabase Cloud
@@ -174,6 +194,10 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(cloudSettings.brands)) {
             setBrands(cloudSettings.brands);
           }
+          if (cloudSettings.brandLogos) {
+            setBrandLogos(cloudSettings.brandLogos);
+            try { localStorage.setItem(BRAND_LOGOS_STORAGE_KEY, JSON.stringify(cloudSettings.brandLogos)); } catch { /* cache optional */ }
+          }
           if (Array.isArray(cloudSettings.categories)) {
             setCategories(cloudSettings.categories);
           }
@@ -194,7 +218,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       if (cloudReads.isCurrent(revision)) setIsLoading(false);
     }
     return null;
-  }, [saveProductsLocal, setProducts, setBrands, setCategories, isAdmin, cloudReads]);
+  }, [saveProductsLocal, setProducts, setBrands, setBrandLogos, setCategories, isAdmin, cloudReads]);
 
   // Public visitors use bounded refreshes; only administration holds a socket.
   useEffect(() => {
@@ -215,7 +239,9 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
 
     const timer = window.setTimeout(() => {
       setProducts(isSupabaseReady() ? PRODUCTS : getInitialProducts());
-      setBrands(getInitialBrands());
+      const initialBrands = getInitialBrandsState();
+      setBrands(initialBrands.brands);
+      setBrandLogos(initialBrands.brandLogos);
       setCategories(getInitialCategories());
       if (!navigator.onLine) setIsLoading(false);
       void sync.start();
@@ -239,7 +265,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(timer);
       if (client && channel) void client.removeChannel(channel);
     };
-  }, [refreshFromCloud, saveProductsLocal, setProducts, setBrands, setCategories, cloudReads, isAdmin]);
+  }, [refreshFromCloud, saveProductsLocal, setProducts, setBrands, setBrandLogos, setCategories, cloudReads, isAdmin]);
 
   // Sincronizar storage entre pestañas cuando se usa modo local
   useEffect(() => {
@@ -330,18 +356,65 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
     const matching = state.current.products.filter((product) => equal(product[field], name));
     if (action === "delete" && matching.length) throw new Error("Primero asigna otra marca o categoría a los productos que usan este nombre.");
     const next = action === "add" ? [...previous, trimmed] : action === "rename" ? previous.map((item) => equal(item, name) ? trimmed : item) : previous.filter((item) => !equal(item, name));
+    const nextBrandLogos = { ...state.current.brandLogos };
+    if (field === "brand") {
+      const oldKey = normalizeBrandKey(name);
+      const newKey = normalizeBrandKey(trimmed);
+      if (action === "rename" && nextBrandLogos[oldKey]) {
+        const existingLogo = nextBrandLogos[oldKey];
+        delete nextBrandLogos[oldKey];
+        nextBrandLogos[newKey] = existingLogo;
+      } else if (action === "delete") {
+        delete nextBrandLogos[oldKey];
+      }
+    }
+    const payload = field === "brand" ? serializeBrandsSetting(next, nextBrandLogos) : next;
     if (isSupabaseReady()) {
       if (action === "rename" && !await renameProductGroupInSupabase(field, matching.map((product) => product.id), trimmed)) throw new Error("No se pudo actualizar la clasificación de los productos.");
-      if (!await saveStoreSettingsToSupabase(key, next)) {
+      if (!await saveStoreSettingsToSupabase(key, payload)) {
         await refreshFromCloud();
         throw new Error(action === "rename" ? "Algunos productos pueden haber cambiado de clasificación, pero no se guardó la lista. Revisa el inventario y vuelve a guardar el nombre." : "No se guardó la lista. Revisa tu conexión y tu sesión.");
       }
     }
     state.current[key] = next;
-    if (field === "brand") setBrands(next); else setCategories(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* The cloud remains authoritative. */ }
+    if (field === "brand") {
+      setBrands(next);
+      setBrandLogos(nextBrandLogos);
+      try { localStorage.setItem(BRAND_LOGOS_STORAGE_KEY, JSON.stringify(nextBrandLogos)); } catch { /* The cloud remains authoritative. */ }
+    } else {
+      setCategories(next);
+    }
+    try { localStorage.setItem(storageKey, JSON.stringify(payload)); } catch { /* The cloud remains authoritative. */ }
     if (action === "rename") commitProducts(state.current.products.map((product) => equal(product[field], name) ? { ...product, [field]: trimmed } : product));
-  }), [enqueue, commitProducts, refreshFromCloud, setBrands, setCategories]);
+  }), [enqueue, commitProducts, refreshFromCloud, setBrands, setBrandLogos, setCategories]);
+
+  const setBrandLogo = useCallback((brand: string, logo: string | null) => enqueue(async () => {
+    const key = normalizeBrandKey(brand);
+    if (!key) throw new Error("Selecciona una marca válida.");
+    const cleanLogo = logo?.trim() || "";
+    if (cleanLogo && !isSafeImageSource(cleanLogo)) {
+      throw new Error("El logo debe ser una imagen válida (PNG, JPG, WebP o enlace HTTPS).");
+    }
+    const nextBrandLogos = { ...state.current.brandLogos };
+    if (cleanLogo) nextBrandLogos[key] = cleanLogo;
+    else delete nextBrandLogos[key];
+    const currentBrands = state.current.brands.some((item) => normalizeBrandKey(item) === key)
+      ? state.current.brands
+      : [...state.current.brands, brand.trim()];
+    const payload = serializeBrandsSetting(currentBrands, nextBrandLogos);
+    if (isSupabaseReady()) {
+      if (!await saveStoreSettingsToSupabase("brands", payload)) {
+        await refreshFromCloud();
+        throw new Error("No se pudo guardar el logo de la marca. Revisa tu conexión y tu sesión.");
+      }
+    }
+    setBrands(currentBrands);
+    setBrandLogos(nextBrandLogos);
+    try {
+      localStorage.setItem(BRANDS_STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(BRAND_LOGOS_STORAGE_KEY, JSON.stringify(nextBrandLogos));
+    } catch { /* The cloud remains authoritative. */ }
+  }), [enqueue, refreshFromCloud, setBrands, setBrandLogos]);
 
   const addBrand = useCallback((name: string) => changeGroup("brand", "add", name), [changeGroup]);
   const updateBrand = useCallback((name: string, next: string) => changeGroup("brand", "rename", name, next), [changeGroup]);
@@ -378,9 +451,11 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
         applyConfirmedStock,
         exportProductsJson,
         brands,
+        brandLogos,
         addBrand,
         updateBrand,
         deleteBrand,
+        setBrandLogo,
         categories,
         addCategory,
         updateCategory,

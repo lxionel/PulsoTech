@@ -74,6 +74,14 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const RETIRED_WHATSAPP_NUMBERS = new Set(["51902377567"]);
+
+function resolveActiveWhatsApp(candidate?: string | null): string {
+  return candidate && /^51\d{9}$/.test(candidate) && !RETIRED_WHATSAPP_NUMBERS.has(candidate)
+    ? candidate
+    : STORE_SETTINGS.whatsappNumber;
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -162,14 +170,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           if (!isCancelled) {
             setCoupons(cloudCoupons || []);
             setCouponsReady(cloudCoupons !== null);
-            if (cloudSettings?.whatsappNumber && /^51\d{9}$/.test(cloudSettings.whatsappNumber)) setWhatsappNumber(cloudSettings.whatsappNumber);
+            setWhatsappNumber(resolveActiveWhatsApp(cloudSettings?.whatsappNumber));
           }
         } else {
           try {
             const savedCoupons = localStorage.getItem("pulsotech_coupons");
             if (savedCoupons && !isCancelled) setCoupons(parseCoupons(JSON.parse(savedCoupons)));
             const savedPhone = localStorage.getItem("pulsotech_phone");
-            if (savedPhone && /^51\d{9}$/.test(savedPhone) && !isCancelled) setWhatsappNumber(savedPhone);
+            if (!isCancelled) setWhatsappNumber(resolveActiveWhatsApp(savedPhone));
           } catch { /* Invalid optional settings leave an empty coupon list. */ }
         }
       } catch {
@@ -270,7 +278,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setStockNotice("No pudimos comprobar la disponibilidad y las condiciones de tu pedido. Intenta de nuevo.");
         return null;
       }
-      const recipient = latestSettings.whatsappNumber || STORE_SETTINGS.whatsappNumber;
+      const recipient = resolveActiveWhatsApp(latestSettings.whatsappNumber);
       if (!/^51\d{9}$/.test(recipient)) { setStockNotice("El contacto de la tienda no está disponible. Intenta más tarde."); return null; }
       setWhatsappNumber(recipient);
       const checked = inspectCheckout(savedItems, latestProducts, effectiveCoupon, latestCoupons);

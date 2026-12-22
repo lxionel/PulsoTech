@@ -7,66 +7,72 @@ import { getAssetUrl } from "@/utils/paths";
 
 export default function HeroSection() {
   useEffect(() => {
-    document.documentElement.dataset.heroDark = "false";
+    document.documentElement.dataset.heroDark = "true";
     return () => {
       document.documentElement.dataset.heroDark = "false";
     };
   }, []);
 
-  const heroBgUrl = getAssetUrl("/images/banners/hero-ecosystem-light.webp");
+  const heroImgUrl = getAssetUrl("/images/banners/hero-ecosystem-obsidian.webp");
 
   return (
-    <div className="store-motion relative w-full min-h-[228px] sm:min-h-[285px] md:min-h-[540px] lg:min-h-[585px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#eff3f6] text-[#14161a] border-b border-[#e5e9ef] flex items-center select-none">
-      {/* Mobile large crisp studio photograph positioned right of copy */}
-      <div
-        role="img"
-        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio claro"
-        className="md:hidden absolute inset-0 bg-no-repeat"
-        style={{
-          backgroundImage: `url("${heroBgUrl}")`,
-          backgroundSize: "114% auto",
-          backgroundPosition: "126% 70%",
-        }}
-      />
+    <div
+      className="store-motion relative w-full min-h-[260px] sm:min-h-[340px] md:min-h-[580px] lg:min-h-[640px] xl:min-h-[680px] pt-14 sm:pt-16 md:pt-[86px] pb-5 sm:pb-8 md:pb-10 overflow-hidden text-white border-b border-white/[0.06] flex items-center select-none"
+      style={{
+        background:
+          "linear-gradient(180deg, #0b0d11 0%, #0f1217 52%, #181c22 100%)",
+      }}
+    >
+      {/* Full-bleed dark studio photograph: right-anchored full-height on desktop (no clipping), balanced cover below mobile header */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Mobile & Tablet full-bleed cover positioned cleanly below the mobile navbar */}
+        <img
+          src={heroImgUrl}
+          alt="Ecosistema PulsoTech de audífonos, smartwatch AMOLED y powerbank en estudio oscuro"
+          fetchPriority="high"
+          decoding="async"
+          className="md:hidden store-hero-pearl-mobile-mask absolute top-11 sm:top-12 inset-x-0 bottom-0 w-full h-[calc(100%-2.75rem)] sm:h-[calc(100%-3rem)] object-cover object-[86%_54%] select-none"
+        />
+        {/* Desktop full-height 16:9 composition anchored cleanly right with seamless left blend */}
+        <img
+          src={heroImgUrl}
+          alt="Ecosistema PulsoTech de audífonos, smartwatch AMOLED y powerbank en estudio oscuro"
+          fetchPriority="high"
+          decoding="async"
+          className="hidden md:block store-hero-pearl-mask absolute bottom-0 right-0 xl:right-[2%] h-[96%] lg:h-[98%] w-auto max-w-none object-contain select-none"
+        />
+      </div>
 
-      {/* Desktop full-bleed edge-to-edge pearl-white studio photograph */}
-      <div
-        role="img"
-        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio claro"
-        className="hidden md:block absolute inset-0 bg-no-repeat bg-cover bg-[82%_center] lg:bg-[right_center]"
-        style={{ backgroundImage: `url("${heroBgUrl}")` }}
-      />
-
-      {/* Seamless Pearl-White Studio Scrim (matching exact #eff3f6 left edge) */}
+      {/* Soft dark readability veil on the left so crisp white typography pops effortlessly */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 md:hidden"
+        className="pointer-events-none absolute inset-0 md:hidden"
         style={{
           background:
-            "linear-gradient(90deg, #eff3f6 0%, #eff3f6 32%, rgba(239, 243, 246, 0.58) 52%, rgba(239, 243, 246, 0) 74%)",
+            "linear-gradient(90deg, rgba(11,13,17,0.92) 0%, rgba(11,13,17,0.68) 36%, rgba(11,13,17,0.16) 54%, rgba(11,13,17,0) 68%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="hidden md:block absolute inset-0"
+        className="pointer-events-none hidden md:block absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, #eff3f6 0%, #eff3f6 20%, rgba(239, 243, 246, 0.68) 42%, rgba(239, 243, 246, 0) 64%)",
+            "linear-gradient(90deg, rgba(11,13,17,0.82) 0%, rgba(11,13,17,0.44) 30%, rgba(11,13,17,0) 50%)",
         }}
       />
 
-      {/* Aligned Editorial Content Container */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-6 sm:py-8 md:py-16 lg:py-20">
-        <div className="store-hero-copy max-w-[55%] sm:max-w-[52%] md:max-w-[490px] flex flex-col items-start text-left">
-          <h1 className="text-[18.5px] sm:text-[25px] md:text-[clamp(1.95rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.032em] leading-[1.08] text-[#14161a]">
+      {/* Foreground Content: Larger, Refined Medium-Weight White Typography & Crisp White PulsoTech CTA */}
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+        <div className="store-hero-copy max-w-[190px] sm:max-w-[300px] md:max-w-[500px] lg:max-w-[560px] flex flex-col items-start text-left">
+          <h1 className="text-[21px] sm:text-[32px] md:text-[clamp(2.8rem,4.35vw,4.15rem)] font-medium tracking-[-0.028em] leading-[1.07] text-white">
             <span className="block">Todo tu equipo,</span>
             <span className="block">en un solo lugar.</span>
           </h1>
 
-          <div className="mt-4 sm:mt-5 md:mt-6">
+          <div className="mt-4 sm:mt-6 md:mt-8">
             <Link
               href="#catalogo"
-              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[33px] sm:h-[38px] md:h-[42px] px-3.5 sm:px-4.5 md:px-5 rounded-[5px] md:rounded-[6px] bg-[#14161a] hover:bg-black text-white text-[10px] sm:text-[11px] md:text-[12px] font-bold uppercase tracking-[0.09em] shadow-[0_12px_24px_-10px_rgba(15,23,42,0.35)] transition-all duration-200"
+              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap h-[34px] sm:h-[40px] md:h-[46px] px-3.5 sm:px-5 md:px-6 rounded-[5px] md:rounded-[6px] bg-white hover:bg-[#eef1f5] text-[#111318] text-[9.5px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.07em] md:tracking-[0.08em] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.65)] transition-all duration-200"
             >
               <span>Ver productos</span>
               <ArrowRight

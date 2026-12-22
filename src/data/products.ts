@@ -3,13 +3,13 @@ import catalog from "./catalog-build.json";
 
 export const STORE_SETTINGS = {
   name: "PulsoTech",
-  whatsappNumber: "51902377567",
+  whatsappNumber: "51902329200",
   currencySymbol: "S/ ",
   currencyCode: "PEN",
   social: {
-    instagram: "https://www.instagram.com/lionel_a5/",
-    tiktok: "https://www.tiktok.com/@lionel_a5",
-    facebook: "https://www.facebook.com/Lionel.a6?locale=es_LA",
+    instagram: "https://www.instagram.com/pulsotech_store/",
+    tiktok: "https://www.tiktok.com/@pulsotech_store",
+    facebook: "https://www.facebook.com/profile.php?id=61597530470549",
   },
 };
 
