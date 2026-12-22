@@ -38,7 +38,7 @@ export default function Navbar({
   const { itemsCount, subtotal, setIsCartOpen, favoritesCount } = useCart();
 
   const [isScrolled, setIsScrolled] = React.useState(false);
-  const [isDarkHero, setIsDarkHero] = React.useState(overlaysHero);
+  const [isDarkHero, setIsDarkHero] = React.useState(false);
   const [isCatalogVisible, setIsCatalogVisible] = React.useState(false);
   const [isCategoriesVisible, setIsCategoriesVisible] = React.useState(false);
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -81,11 +81,7 @@ export default function Navbar({
 
   React.useEffect(() => {
     const syncHeroTheme = () => {
-      if (document.documentElement.dataset.heroDark === "false") {
-        setIsDarkHero(false);
-      } else {
-        setIsDarkHero(overlaysHero);
-      }
+      setIsDarkHero(document.documentElement.dataset.heroDark === "true");
     };
     syncHeroTheme();
     const observer = new MutationObserver(syncHeroTheme);
@@ -94,7 +90,7 @@ export default function Navbar({
       attributeFilter: ["data-hero-dark"],
     });
     return () => observer.disconnect();
-  }, [overlaysHero]);
+  }, []);
 
   React.useEffect(() => {
     let ticking = false;

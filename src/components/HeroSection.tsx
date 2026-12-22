@@ -7,43 +7,43 @@ import { getAssetUrl } from "@/utils/paths";
 
 export default function HeroSection() {
   useEffect(() => {
-    document.documentElement.dataset.heroDark = "true";
+    document.documentElement.dataset.heroDark = "false";
     return () => {
       document.documentElement.dataset.heroDark = "false";
     };
   }, []);
 
-  const heroBgUrl = getAssetUrl("/images/banners/hero-ecosystem-studio.webp");
+  const heroBgUrl = getAssetUrl("/images/banners/hero-ecosystem-light.webp");
 
   return (
-    <div className="store-motion relative w-full min-h-[232px] sm:min-h-[285px] md:min-h-[540px] lg:min-h-[600px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#0b0e13] text-white flex items-center select-none">
-      {/* Mobile scaled studio photograph (stays cleanly below header & right of copy) */}
+    <div className="store-motion relative w-full min-h-[228px] sm:min-h-[285px] md:min-h-[540px] lg:min-h-[585px] pt-12 sm:pt-14 md:pt-[78px] overflow-hidden bg-[#eff3f6] text-[#14161a] border-b border-[#e5e9ef] flex items-center select-none">
+      {/* Mobile large crisp studio photograph positioned right of copy */}
       <div
         role="img"
-        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio"
+        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio claro"
         className="md:hidden absolute inset-0 bg-no-repeat"
         style={{
           backgroundImage: `url("${heroBgUrl}")`,
-          backgroundSize: "102% auto",
-          backgroundPosition: "112% 76%",
+          backgroundSize: "114% auto",
+          backgroundPosition: "126% 70%",
         }}
       />
 
-      {/* Desktop full-bleed edge-to-edge studio photograph */}
+      {/* Desktop full-bleed edge-to-edge pearl-white studio photograph */}
       <div
         role="img"
-        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio"
+        aria-label="Ecosistema PulsoTech de audífonos, smartwatch y powerbank en estudio claro"
         className="hidden md:block absolute inset-0 bg-no-repeat bg-cover bg-[82%_center] lg:bg-[right_center]"
         style={{ backgroundImage: `url("${heroBgUrl}")` }}
       />
 
-      {/* Seamless Dark Studio Scrim */}
+      {/* Seamless Pearl-White Studio Scrim (matching exact #eff3f6 left edge) */}
       <div
         aria-hidden="true"
         className="absolute inset-0 md:hidden"
         style={{
           background:
-            "linear-gradient(90deg, #0b0e13 0%, rgba(11, 14, 19, 0.96) 36%, rgba(11, 14, 19, 0.58) 54%, rgba(11, 14, 19, 0.08) 76%, rgba(11, 14, 19, 0) 100%), linear-gradient(180deg, rgba(11, 14, 19, 0.82) 0%, rgba(11, 14, 19, 0.1) 30%, rgba(11, 14, 19, 0) 78%, rgba(11, 14, 19, 0.3) 100%)",
+            "linear-gradient(90deg, #eff3f6 0%, #eff3f6 32%, rgba(239, 243, 246, 0.58) 52%, rgba(239, 243, 246, 0) 74%)",
         }}
       />
       <div
@@ -51,14 +51,14 @@ export default function HeroSection() {
         className="hidden md:block absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, #0b0e13 0%, rgba(11, 14, 19, 0.94) 24%, rgba(11, 14, 19, 0.68) 44%, rgba(11, 14, 19, 0.14) 66%, rgba(11, 14, 19, 0) 100%), linear-gradient(180deg, rgba(11, 14, 19, 0.72) 0%, rgba(11, 14, 19, 0.14) 22%, rgba(11, 14, 19, 0) 76%, rgba(11, 14, 19, 0.42) 100%)",
+            "linear-gradient(90deg, #eff3f6 0%, #eff3f6 20%, rgba(239, 243, 246, 0.68) 42%, rgba(239, 243, 246, 0) 64%)",
         }}
       />
 
       {/* Aligned Editorial Content Container */}
       <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-6 sm:py-8 md:py-16 lg:py-20">
-        <div className="store-hero-copy max-w-[56%] sm:max-w-[52%] md:max-w-[490px] flex flex-col items-start text-left">
-          <h1 className="text-[19px] sm:text-[25px] md:text-[clamp(1.85rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.028em] leading-[1.08] text-white">
+        <div className="store-hero-copy max-w-[55%] sm:max-w-[52%] md:max-w-[490px] flex flex-col items-start text-left">
+          <h1 className="text-[18.5px] sm:text-[25px] md:text-[clamp(1.95rem,3.1vw,2.95rem)] font-extrabold tracking-[-0.032em] leading-[1.08] text-[#14161a]">
             <span className="block">Todo tu equipo,</span>
             <span className="block">en un solo lugar.</span>
           </h1>
@@ -66,7 +66,7 @@ export default function HeroSection() {
           <div className="mt-4 sm:mt-5 md:mt-6">
             <Link
               href="#catalogo"
-              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[34px] sm:h-[38px] md:h-[42px] px-4 sm:px-4.5 md:px-5 rounded-[5px] md:rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[10.5px] sm:text-[11px] md:text-[12px] font-bold uppercase tracking-[0.09em] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)] transition-all duration-200"
+              className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[33px] sm:h-[38px] md:h-[42px] px-3.5 sm:px-4.5 md:px-5 rounded-[5px] md:rounded-[6px] bg-[#14161a] hover:bg-black text-white text-[10px] sm:text-[11px] md:text-[12px] font-bold uppercase tracking-[0.09em] shadow-[0_12px_24px_-10px_rgba(15,23,42,0.35)] transition-all duration-200"
             >
               <span>Ver productos</span>
               <ArrowRight
