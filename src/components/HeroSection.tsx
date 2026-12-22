@@ -63,11 +63,7 @@ export default function HeroSection() {
             <span className="block">en un solo lugar.</span>
           </h1>
 
-          <p className="mt-1.5 sm:mt-2.5 md:mt-4 text-[10px] sm:text-[12.5px] md:text-[15px] leading-[1.42] md:leading-[1.65] text-[#c2cad7] max-w-[185px] sm:max-w-[300px] md:max-w-[420px]">
-            Audífonos, wearables, energía y periféricos originales para tu día a día.
-          </p>
-
-          <div className="mt-3 sm:mt-4 md:mt-6">
+          <div className="mt-3.5 sm:mt-5 md:mt-6">
             <Link
               href="#catalogo"
               className="store-btn-sheen group inline-flex items-center justify-center gap-1.5 md:gap-2 h-[29px] sm:h-[34px] md:h-[42px] px-3 sm:px-4 md:px-5 rounded-[4px] md:rounded-[6px] bg-white hover:bg-[#edf0f5] text-[#111317] text-[9.5px] sm:text-[10.5px] md:text-[12px] font-bold uppercase tracking-[0.08em] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)] transition-all duration-200"
