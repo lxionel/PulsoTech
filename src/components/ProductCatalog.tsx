@@ -29,6 +29,7 @@ import {
   Check,
 } from "lucide-react";
 import { getBrandLogo } from "@/lib/brand-media";
+import BrandLogoImage from "./BrandLogoImage";
 
 interface ProductCatalogProps {
   externalSelectedCategory?: string;
@@ -299,14 +300,14 @@ export default function ProductCatalog({
                 <button
                   type="button"
                   onClick={() => setSelectedBrand("todas")}
-                  className={`shrink-0 min-w-[84px] sm:min-w-[96px] px-3.5 py-2.5 rounded-2xl border bg-white flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`shrink-0 min-w-[100px] sm:min-w-[116px] px-3.5 py-3 rounded-2xl border bg-white flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${
                     selectedBrand === "todas"
                       ? "border-[#14161a] ring-1 ring-[#14161a] shadow-xs"
                       : "border-[#e7eaef] hover:border-[#c6cdd8]"
                   }`}
                 >
-                  <div className="h-9 flex items-center justify-center">
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#14161a]">
+                  <div className="h-12 sm:h-14 flex items-center justify-center">
+                    <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#14161a]">
                       Todas
                     </span>
                   </div>
@@ -325,26 +326,26 @@ export default function ProductCatalog({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedBrand(isSelected ? "todas" : brandName.toLowerCase())}
-                    className={`shrink-0 min-w-[96px] sm:min-w-[112px] px-3.5 py-2.5 rounded-2xl border bg-white flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`shrink-0 min-w-[112px] sm:min-w-[132px] px-3.5 py-3 rounded-2xl border bg-white flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${
                       isSelected
                         ? "border-[#14161a] ring-1 ring-[#14161a] shadow-xs"
                         : "border-[#e7eaef] hover:border-[#c6cdd8]"
                     }`}
                   >
-                    <div className="h-9 w-full flex items-center justify-center">
+                    <div className="h-12 sm:h-14 w-full flex items-center justify-center">
                       {logoSrc ? (
-                        <img
-                          src={getAssetUrl(logoSrc)}
+                        <BrandLogoImage
+                          src={logoSrc}
                           alt={brandName}
-                          className="max-h-8 max-w-[84px] object-contain"
+                          className="max-h-12 sm:max-h-14 max-w-[104px] w-auto h-auto object-contain"
                         />
                       ) : (
-                        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#f4f5f7] text-[12px] font-extrabold tracking-tight text-[#14161a] uppercase">
+                        <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#f4f5f7] text-[13px] font-extrabold tracking-tight text-[#14161a] uppercase">
                           {brandName}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-semibold text-[#3a404c] truncate max-w-[96px] leading-none">
+                    <span className="text-xs font-semibold text-[#14161a] truncate max-w-[108px] leading-none">
                       {brandName}
                     </span>
                   </button>

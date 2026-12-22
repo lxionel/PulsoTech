@@ -30,6 +30,7 @@ import { isAudioCategory } from "@/lib/categories";
 import { parsePlaybackHours } from "@/lib/audio-filters";
 import { csvCell, validateImageFile, validateProductContent } from "@/lib/content-security";
 import { compressBrandLogoFile, getBrandLogo } from "@/lib/brand-media";
+import BrandLogoImage from "@/components/BrandLogoImage";
 import {
   Package,
   DollarSign,
@@ -3522,10 +3523,10 @@ function AdminWorkspace() {
                             <div className="flex items-center justify-between gap-2">
                               {/* Izquierda: Logo + Nombre o Input de Edición */}
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div className="w-10 h-10 rounded-lg border border-neutral-200 bg-white flex items-center justify-center overflow-hidden shrink-0 p-1">
+                                <div className="w-12 h-12 rounded-xl border border-neutral-200 bg-white flex items-center justify-center overflow-hidden shrink-0 p-1.5">
                                   {brandLogo ? (
-                                    <img
-                                      src={getAssetUrl(brandLogo)}
+                                    <BrandLogoImage
+                                      src={brandLogo}
                                       alt={`Logo de ${b}`}
                                       className="max-w-full max-h-full object-contain"
                                     />
